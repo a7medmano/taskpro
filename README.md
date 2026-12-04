@@ -8,6 +8,15 @@ A project board built in Angular. It shows task records from the public JSONPlac
 
 https://taskpro-ng.vercel.app/
 
+## Screenshots
+
+Live demo: https://taskpro-ng.vercel.app/
+
+<p>
+  <img src="docs/screenshots/desktop.webp" alt="taskpro on desktop" width="68%" />
+  <img src="docs/screenshots/mobile.webp" alt="taskpro on a phone" width="22%" />
+</p>
+
 ## Stack
 
 - Angular 22.3 (standalone components, signals, lazy routes), `@angular/build` application builder
