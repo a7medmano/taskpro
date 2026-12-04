@@ -1,0 +1,278 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
+import { Store, COLS, Status, Task, initials, hue } from './store';
+import { PROJECTS } from './demo';
+import { Icon } from './ui/icon';
+
+@Component({
+  selector: 'app-board',
+  imports: [RouterLink, FormsModule, Icon],
+  template: `
+  <div class="bar">
+    <div class="filters">
+      <select aria-label="Filter by assignee" [ngModel]="s.assignee()" (ngModelChange)="setAssignee(+$event)">
+        <option [value]="0">All assignees</option>
+        @for (u of s.users(); track u.id) { <option [value]="u.id">{{ u.name }}</option> }
+      </select>
+      <select aria-label="Filter by project" [ngModel]="s.project()" (ngModelChange)="setProject(+$event)">
+        <option [value]="0">All projects</option>
+        @for (p of projects; track p.id) { <option [value]="p.id">{{ p.name }}</option> }
+      </select>
+      <select aria-label="Filter by priority" [ngModel]="s.priority()" (ngModelChange)="s.priority.set($event)">
+        <option value="">All priorities</option><option>High</option><option>Medium</option><option>Low</option>
+      </select>
+      @if (s.activeFilters()) {
+        <button class="btn btn-quiet btn-sm clear" (click)="clear()">
+          <app-icon name="x" [size]="13" /> Clear {{ s.activeFilters() }}
+        </button>
+      }
+    </div>
+    <button class="btn btn-primary new" (click)="adding.set(!adding())" [attr.aria-expanded]="adding()">
+      <app-icon [name]="adding() ? 'x' : 'plus'" [size]="16" [weight]="2.4" />
+      {{ adding() ? 'Close' : 'New task' }}
+    </button>
+  </div>
+
+  @if (adding()) {
+    <form class="newf card" (ngSubmit)="create()">
+      <label class="fld wide">Task title
+        <input name="t" [(ngModel)]="nt.title" placeholder="What needs to be done?" required aria-label="Task title" />
+      </label>
+      <label class="fld">Assignee
+        <select name="u" [(ngModel)]="nt.userId" aria-label="Assignee">
+          @for (u of s.users(); track u.id) { <option [ngValue]="u.id">{{ u.name }}</option> }
+        </select>
+      </label>
+      <label class="fld">Column
+        <select name="st" [(ngModel)]="nt.status" aria-label="Column">
+          @for (c of cols; track c.id) { <option [value]="c.id">{{ c.label }}</option> }
+        </select>
+      </label>
+      <label class="fld"><span class="lab">Priority</span>
+        <select name="p" [(ngModel)]="nt.priority" aria-label="Priority">
+          <option>High</option><option>Medium</option><option>Low</option>
+        </select>
+      </label>
+      <p class="formhint">Adds to <b>{{ newProjectName() }}</b> · priority and tag are derived from the task id</p>
+      <div class="newf-act">
+        <button class="btn btn-quiet" type="button" (click)="adding.set(false)">Cancel</button>
+        <button class="btn btn-primary" type="submit" [disabled]="!nt.title.trim()">Add task</button>
+      </div>
+    </form>
+  }
+
+  @if (s.loading()) {
+    <div class="cols loading">
+      @for (c of cols; track c.id) { <div class="col"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div> }
+    </div>
+  } @else if (s.error()) {
+    <div class="err">
+      <app-icon name="alert" [size]="18" /> {{ s.error() }}
+      <button class="btn btn-ghost btn-sm" (click)="s.fetch()">Try again</button>
+    </div>
+  } @else {
+    <div class="seg" role="tablist" aria-label="Board columns">
+      @for (c of cols; track c.id) {
+        <button role="tab" [attr.aria-selected]="view() === c.id" [class.on]="view() === c.id"
+          (click)="view.set(c.id)" [style.--c]="c.color">
+          {{ c.label }} <em>{{ s.by(c.id).length }}</em>
+        </button>
+      }
+    </div>
+
+    <div class="cols">
+      @for (c of cols; track c.id) {
+        <section class="col" [class.cur]="view() === c.id" [class.over]="over() === c.id"
+          [attr.aria-label]="c.label + ' column'"
+          (dragover)="$event.preventDefault(); over.set(c.id)" (dragleave)="over.set(null)" (drop)="drop(c.id)">
+          <header class="col-h">
+            <i class="dot" [style.background]="c.color"></i>
+            <h2>{{ c.label }}</h2>
+            <span class="pill count">{{ s.by(c.id).length }}</span>
+          </header>
+          <div class="list">
+            @for (t of s.by(c.id).slice(0, limit()); track t.id) {
+              <article class="task" draggable="true" (dragstart)="drag = t.id" (dragend)="over.set(null)">
+                <a [routerLink]="['/task', t.id]" class="title">{{ t.title }}</a>
+                <div class="t-foot">
+                  @if (s.user(t.userId); as u) {
+                    <span class="who" [title]="u.name">
+                      <span class="av xs" [style.--h]="hue(u.id)">{{ initials(u.name) }}</span>
+                      <span class="nm">{{ u.name }}</span>
+                    </span>
+                  }
+                  <span class="pill der prio" [class]="'pill der prio ' + t.priority"
+                    title="Priority is derived by TaskPro from the task id, not from the API">{{ t.priority }}</span>
+                  <select class="mv" [attr.aria-label]="'Move ' + t.title + ' to another column'"
+                    [ngModel]="t.status" (ngModelChange)="s.move(t.id, $event)" (click)="$event.stopPropagation()">
+                    @for (x of cols; track x.id) { <option [value]="x.id">{{ x.label }}</option> }
+                  </select>
+                </div>
+              </article>
+            } @empty {
+              <div class="empty">
+                <app-icon name="spark" [size]="20" />
+                <span>{{ s.activeFilters() ? 'Nothing here matches the filters.' : 'Nothing here yet.' }}</span>
+                @if (s.activeFilters()) { <button class="btn btn-quiet btn-sm" (click)="clear()">Clear filters</button> }
+              </div>
+            }
+            @if (s.by(c.id).length > limit()) {
+              <button class="btn btn-quiet btn-sm more" (click)="limit.set(limit() + 12)">
+                Show {{ s.by(c.id).length - limit() }} more
+              </button>
+            }
+          </div>
+        </section>
+      }
+    </div>
+
+    <p class="legend">
+      <b>Demo data:</b> task titles, people and projects are a sample set written for TaskPro, mapped to JSONPlaceholder's records by id. The API supplies the records and the done flag.
+      <b>Derived:</b> the To Do / In Progress split, priority and tag.
+      <b>Yours:</b> anything you move, add or edit stays in this browser.
+    </p>
+  }`,
+  styles: `
+  .bar{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+  .filters{display:flex;gap:6px;flex-wrap:nowrap;align-items:center}
+  .filters select{
+    width:auto;flex:1 1 0;min-width:0;font-size:11.5px;
+    padding:9px 22px 9px 8px;background-position:right 7px center;
+  }
+  .clear{flex:none}
+  .new{width:100%}
+  .newf{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:16px}
+  .newf .hint{text-transform:none;letter-spacing:0;font-weight:600;color:var(--acc-2);opacity:.9}
+  .newf-act{display:flex;gap:8px;justify-content:flex-end}
+  .formhint{grid-column:1/-1;margin:0;font-size:var(--fs-xs);color:var(--mut)}
+  .formhint b{color:var(--fg-2)}
+
+  .seg{display:flex;gap:6px;margin-bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r-full);padding:4px}
+  .seg button{
+    flex:1;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    background:none;border:0;border-radius:var(--r-full);padding:8px 6px;
+    color:var(--mut);font-size:var(--fs-xs);font-weight:700;cursor:pointer;
+    transition:background .2s,color .2s;
+  }
+  .seg button em{font-style:normal;font-variant-numeric:tabular-nums;opacity:.8}
+  .seg button:hover{color:#fff}
+  .seg button.on{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+  .seg button.on em{color:var(--c);opacity:1}
+
+  .cols{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+  .col{
+    display:none;flex-direction:column;gap:10px;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:12px;transition:border-color .2s,background .2s;
+  }
+  .col.cur{display:flex}
+  .col.over{border-color:var(--acc);background:rgba(139,92,246,.08)}
+  .col-h{display:flex;align-items:center;gap:8px;padding:2px 2px 4px}
+  .col-h h2{font-size:var(--fs-sm);letter-spacing:.02em}
+  .col-h .dot{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:0 0 10px currentColor}
+  .col-h .pill{margin-left:auto}
+
+  .list{display:flex;flex-direction:column;gap:10px;min-height:80px}
+
+  .task{
+    display:flex;flex-direction:column;gap:10px;
+    background:var(--panel);border:1px solid var(--line-2);border-radius:var(--r);
+    padding:12px;cursor:grab;
+    transition:border-color .2s,background .2s,transform .2s var(--ease),box-shadow .2s;
+  }
+  .task:hover{border-color:rgba(139,92,246,.5);background:var(--panel-2);transform:translateY(-2px);box-shadow:var(--sh-2)}
+  .task:active{cursor:grabbing}
+  .title{
+    text-decoration:none;color:var(--fg);font-weight:600;font-size:var(--fs);
+    line-height:1.4;overflow-wrap:anywhere;
+  }
+  .task:hover .title{color:#fff}
+  .t-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .who{display:inline-flex;align-items:center;gap:6px;min-width:0}
+  .nm{font-size:var(--fs-xs);color:var(--mut);max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prio{flex:none;margin-left:auto}
+  .mv{
+    margin-left:0;width:auto;max-width:100%;font-size:var(--fs-xs);
+    padding:5px 26px 5px 9px;border-radius:var(--r-full);
+    background-color:rgba(255,255,255,.04);color:var(--mut);border-color:var(--line-2);
+    background-position:right 8px center;
+  }
+  .mv:hover{color:#fff}
+  .more{align-self:flex-start}
+  .legend{
+    margin:16px 0 0;font-size:var(--fs-xs);color:var(--mut);line-height:1.6;
+    border-top:1px solid var(--line-2);padding-top:12px;
+  }
+  .legend b{color:var(--fg-2);font-weight:700}
+  .loading .col{display:flex}
+
+  @media (min-width:760px){
+    .bar{flex-direction:row;align-items:center;justify-content:space-between}
+    .filters{flex:1 1 auto;gap:8px;flex-wrap:wrap}
+    .filters select{flex:0 1 180px;font-size:var(--fs-sm);padding:9px 30px 9px 12px;background-position:right 10px center}
+    .new{width:auto}
+    .newf{grid-template-columns:1fr 1fr;gap:12px 14px}
+    .newf .wide{grid-column:1 / -1}
+    .newf-act{grid-column:1 / -1}
+    .nm{max-width:12em}
+  }
+  @media (min-width:1080px){
+    .seg{display:none}
+    .cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .col{display:flex}
+    .newf{grid-template-columns:2fr 1fr 1fr 1fr;align-items:end}
+    .newf .wide{grid-column:auto}
+    .newf-act{grid-column:auto;align-self:end}
+    .list{max-height:calc(100vh - 330px);overflow:auto;padding-right:2px}
+  }`
+})
+export class Board {
+  s = inject(Store);
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  cols = COLS; initials = initials; hue = hue; projects = PROJECTS;
+  over = signal<Status | null>(null);
+  view = signal<Status>('todo');
+  limit = signal(15);
+  adding = signal(false);
+  drag = 0;
+  nt = { title: '', userId: 1, priority: 'Medium' as Task['priority'], status: 'todo' as Status };
+  newProjectName() { return (this.s.proj(this.s.project() || 1) || PROJECTS[0]).name; }
+
+  constructor() {
+    const q = this.route.snapshot.queryParamMap;
+    this.s.assignee.set(+(q.get('assignee') || 0));
+    this.s.project.set(+(q.get('project') || 0));
+  }
+  setProject(v: number) {
+    this.s.project.set(v);
+    this.router.navigate([], {
+      relativeTo: this.route, replaceUrl: true,
+      queryParams: { project: v || null }, queryParamsHandling: 'merge'
+    });
+  }
+  setAssignee(v: number) {
+    this.s.assignee.set(v);
+    this.router.navigate([], {
+      relativeTo: this.route, replaceUrl: true,
+      queryParams: { assignee: v || null }, queryParamsHandling: 'merge'
+    });
+  }
+  clear() {
+    this.s.clearFilters();
+    this.router.navigate([], { relativeTo: this.route, replaceUrl: true, queryParams: {} });
+  }
+  drop(st: Status) {
+    this.over.set(null);
+    if (this.drag) this.s.move(this.drag, st);
+    this.drag = 0;
+  }
+  create() {
+    const title = this.nt.title.trim();
+    if (!title) return;
+    this.s.add({ ...this.nt, title, tag: 'Feature', projectId: this.s.project() || 1 });
+    this.nt.title = '';
+    this.adding.set(false);
+  }
+}

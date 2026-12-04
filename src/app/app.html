@@ -1,0 +1,111 @@
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="shell">
+  <aside class="side">
+    <a class="brand" routerLink="/dashboard" aria-label="TaskPro home">
+      <span class="logo"><app-icon name="check" [size]="16" [weight]="3" /></span>
+      <span>TaskPro</span>
+    </a>
+
+    <p class="eyebrow side-label">Workspace</p>
+    <nav class="nav" aria-label="Workspace">
+      @for (n of nav; track n.p) {
+        <a [routerLink]="n.p" routerLinkActive="on" ariaCurrentWhenActive="page">
+          <app-icon [name]="n.i" [size]="17" /><span>{{ n.l }}</span>
+        </a>
+      }
+    </nav>
+
+    <p class="eyebrow side-label">Account</p>
+    <nav class="nav" aria-label="Account">
+      <a routerLink="/settings" routerLinkActive="on" ariaCurrentWhenActive="page">
+        <app-icon name="settings" [size]="17" /><span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="side-note">
+      <app-icon name="info" [size]="14" />
+      <p>Demo workspace. Task titles and people are sample data; changes stay in this browser.</p>
+    </div>
+
+    @if (s.me(); as me) {
+      <div class="me">
+        <span class="av" [style.--h]="hue(me.id)">{{ initials(me.name) }}</span>
+        <div class="me-txt"><b>{{ me.name }}</b><small>{{ me.role }}</small></div>
+      </div>
+    }
+  </aside>
+
+  <div class="body">
+    <header class="top">
+      <a class="brand brand-m" routerLink="/dashboard" aria-label="TaskPro home">
+        <span class="logo"><app-icon name="check" [size]="15" [weight]="3" /></span>
+        <span>TaskPro</span>
+      </a>
+
+      <div class="search">
+        <app-icon name="search" [size]="16" />
+        <input type="search" placeholder="Search tasks" aria-label="Search tasks"
+          [value]="s.search()" (input)="onSearch($any($event.target).value)" />
+        @if (s.search()) {
+          <button class="x" (click)="clearSearch()" aria-label="Clear search"><app-icon name="x" [size]="14" /></button>
+        }
+      </div>
+
+      <div class="actions">
+        <span class="demo" title="JSONPlaceholder accepts writes but does not store them. Edits are kept in this browser.">Demo</span>
+
+        <div class="pop-wrap">
+          <button class="btn-icon" (click)="bell.set(!bell()); menu.set(false)"
+            [attr.aria-expanded]="bell()" aria-label="Activity" [class.on]="bell()">
+            <app-icon name="bell" [size]="18" />
+            @if (s.activity().length) { <i class="rd"></i> }
+          </button>
+          @if (bell()) {
+            <div class="scrim" (click)="bell.set(false)"></div>
+            <div class="pop" role="dialog" aria-label="Activity">
+              <div class="pop-h"><b>Activity</b>
+                @if (s.activity().length) { <button class="link tiny" (click)="s.clearActivity()">Clear</button> }
+              </div>
+              @for (a of s.activity(); track a.at) { <p class="act">{{ a.t }}</p> }
+              @empty { <p class="muted small pad">No activity yet. Move or add a task and it shows up here.</p> }
+            </div>
+          }
+        </div>
+
+        <div class="pop-wrap">
+          <button class="av av-btn" [style.--h]="hue(s.me()?.id || 1)" (click)="menu.set(!menu()); bell.set(false)"
+            [attr.aria-expanded]="menu()" aria-label="Account menu">{{ initials(s.me()?.name || 'A M') }}</button>
+          @if (menu()) {
+            <div class="scrim" (click)="menu.set(false)"></div>
+            <div class="pop" role="dialog" aria-label="Account">
+              @if (s.me(); as me) {
+                <div class="pop-me">
+                  <span class="av" [style.--h]="hue(me.id)">{{ initials(me.name) }}</span>
+                  <div><b>{{ me.name }}</b><small>{{ me.role }}</small></div>
+                </div>
+              }
+              <a class="pop-item" routerLink="/settings" (click)="menu.set(false)"><app-icon name="settings" [size]="16" /> Settings</a>
+              <a class="pop-item" routerLink="/tasks" (click)="menu.set(false)"><app-icon name="board" [size]="16" /> My tasks</a>
+              <p class="pop-foot">Signed in to a demo workspace. No real account exists.</p>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="main">
+      <div class="main-in"><router-outlet /></div>
+    </main>
+  </div>
+
+  <nav class="tabbar" aria-label="Main">
+    @for (n of tabs; track n.p) {
+      <a [routerLink]="n.p" routerLinkActive="on" ariaCurrentWhenActive="page">
+        <app-icon [name]="n.i" [size]="19" /><span>{{ n.l === 'My Tasks' ? 'Tasks' : n.l }}</span>
+      </a>
+    }
+  </nav>
+
+  @if (s.toast()) { <div class="toast" role="status">{{ s.toast() }}</div> }
+</div>
