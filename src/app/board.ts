@@ -156,8 +156,8 @@ import { Icon } from './ui/icon';
     transition:background .2s,color .2s;
   }
   .seg button em{font-style:normal;font-variant-numeric:tabular-nums;opacity:.8}
-  .seg button:hover{color:#fff}
-  .seg button.on{background:rgba(255,255,255,.08);color:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+  .seg button:hover{color:var(--fg)}
+  .seg button.on{background:#fff;color:var(--fg);box-shadow:inset 0 0 0 1px var(--line)}
   .seg button.on em{color:var(--c);opacity:1}
 
   .cols{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
@@ -167,7 +167,7 @@ import { Icon } from './ui/icon';
     padding:12px;transition:border-color .2s,background .2s;
   }
   .col.cur{display:flex}
-  .col.over{border-color:var(--acc);background:rgba(139,92,246,.08)}
+  .col.over{border-color:var(--acc);background:rgba(74,99,255,.08)}
   .col-h{display:flex;align-items:center;gap:8px;padding:2px 2px 4px}
   .col-h h2{font-size:var(--fs-sm);letter-spacing:.02em}
   .col-h .dot{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:0 0 10px currentColor}
@@ -181,13 +181,13 @@ import { Icon } from './ui/icon';
     padding:12px;cursor:grab;
     transition:border-color .2s,background .2s,transform .2s var(--ease),box-shadow .2s;
   }
-  .task:hover{border-color:rgba(139,92,246,.5);background:var(--panel-2);transform:translateY(-2px);box-shadow:var(--sh-2)}
+  .task:hover{border-color:rgba(74,99,255,.5);background:var(--panel-2);transform:translateY(-2px);box-shadow:var(--sh-2)}
   .task:active{cursor:grabbing}
   .title{
     text-decoration:none;color:var(--fg);font-weight:600;font-size:var(--fs);
     line-height:1.4;overflow-wrap:anywhere;
   }
-  .task:hover .title{color:#fff}
+  .task:hover .title{color:var(--fg)}
   .t-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .who{display:inline-flex;align-items:center;gap:6px;min-width:0}
   .nm{font-size:var(--fs-xs);color:var(--mut);max-width:9.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -195,10 +195,10 @@ import { Icon } from './ui/icon';
   .mv{
     margin-left:0;width:auto;max-width:100%;font-size:var(--fs-xs);
     padding:5px 26px 5px 9px;border-radius:var(--r-full);
-    background-color:rgba(255,255,255,.04);color:var(--mut);border-color:var(--line-2);
+    background-color:rgba(28,36,96,.04);color:var(--mut);border-color:var(--line-2);
     background-position:right 8px center;
   }
-  .mv:hover{color:#fff}
+  .mv:hover{color:var(--fg)}
   .more{align-self:flex-start}
   .legend{
     margin:16px 0 0;font-size:var(--fs-xs);color:var(--mut);line-height:1.6;

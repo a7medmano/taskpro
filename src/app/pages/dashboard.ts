@@ -39,13 +39,13 @@ import { Icon } from '../ui/icon';
     background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);
     padding:14px 16px;transition:border-color .25s,transform .25s var(--ease),box-shadow .25s;
   }
-  .stat:hover{border-color:rgba(139,92,246,.45);transform:translateY(-2px);box-shadow:var(--sh-2)}
+  .stat:hover{border-color:rgba(74,99,255,.45);transform:translateY(-2px);box-shadow:var(--sh-2)}
   .ic{
     width:38px;height:38px;border-radius:var(--r-sm);display:grid;place-items:center;flex:none;
     background:var(--acc-soft);color:var(--acc-2);border:1px solid var(--acc-line);
   }
-  .ic.prog{background:rgba(245,179,80,.12);color:#f7c375;border-color:rgba(245,179,80,.3)}
-  .ic.done{background:rgba(74,222,159,.1);color:#7fe6b8;border-color:rgba(74,222,159,.28)}
+  .ic.prog{background:rgba(255,154,60,.12);color:#b26a00;border-color:rgba(255,154,60,.3)}
+  .ic.done{background:rgba(46,214,160,.1);color:#0f8a5f;border-color:rgba(46,214,160,.28)}
   .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
   .txt b{
     font-family:var(--font-display);font-size:30px;font-weight:800;line-height:1;

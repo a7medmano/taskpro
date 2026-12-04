@@ -51,14 +51,14 @@ import { Icon } from '../ui/icon';
   styles: `
   .g{display:grid;grid-template-columns:1fr;gap:12px}
   .person{display:flex;flex-direction:column;gap:14px;transition:border-color .25s,transform .25s var(--ease),box-shadow .25s}
-  .person:hover{border-color:rgba(139,92,246,.45);transform:translateY(-3px);box-shadow:var(--sh-2)}
+  .person:hover{border-color:rgba(74,99,255,.45);transform:translateY(-3px);box-shadow:var(--sh-2)}
   .h{display:flex;gap:12px;align-items:center}
   .who{min-width:0}
   .who h2{font-size:var(--fs-md);overflow-wrap:anywhere}
   .who small{color:var(--acc-2);font-size:var(--fs-xs);font-weight:600}
   .counts{display:flex;gap:6px;flex-wrap:wrap}
-  .bar{height:5px;background:rgba(255,255,255,.07);border-radius:var(--r-full);overflow:hidden}
-  .bar i{display:block;height:100%;border-radius:var(--r-full);background:var(--grad);box-shadow:0 0 10px rgba(139,92,246,.55);transition:width .4s var(--ease)}
+  .bar{height:5px;background:rgba(28,36,96,.07);border-radius:var(--r-full);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:var(--r-full);background:var(--grad);box-shadow:0 0 10px rgba(74,99,255,.55);transition:width .4s var(--ease)}
   .open{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);align-self:flex-start}
   .legend{margin:18px 0 0;font-size:var(--fs-xs);color:var(--mut);border-top:1px solid var(--line-2);padding-top:12px;line-height:1.6}
   @media (min-width:760px){.g{grid-template-columns:repeat(2,1fr);gap:14px}}

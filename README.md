@@ -6,10 +6,7 @@ A project board built in Angular. It shows task records from the public JSONPlac
 
 ## Live URL
 
-The final URL is set by whoever deploys this repo. Preview builds on surge.sh (manual uploads, not linked to this repo):
-
-- https://taskpro-v3-ahmed.surge.sh (current design)
-- https://taskpro-ng-ahmed.surge.sh (older design)
+https://taskpro-ahmed.vercel.app/
 
 ## Stack
 

@@ -83,23 +83,23 @@ import { Icon } from '../ui/icon';
   .head b{text-align:center;color:var(--mut-2);font-size:var(--fs-micro);letter-spacing:.1em;text-transform:uppercase;padding:2px 0 6px;font-weight:700}
   .cell{
     min-height:92px;border:1px solid var(--line-2);border-radius:var(--r-xs);
-    padding:5px;background:rgba(255,255,255,.015);
+    padding:5px;background:rgba(28,36,96,.015);
     display:flex;flex-direction:column;gap:4px;overflow:hidden;min-width:0;
     transition:border-color .2s,background .2s;
   }
-  .cell:hover{border-color:var(--line);background:rgba(255,255,255,.04)}
+  .cell:hover{border-color:var(--line);background:rgba(28,36,96,.04)}
   .cell.out{background:transparent;border-color:transparent}
   .cell.today{border-color:var(--acc-line);background:var(--acc-soft)}
   .n{font-size:var(--fs-xs);font-weight:700;color:var(--mut)}
   .cell.today .n{color:var(--acc-2)}
   .ev{
     font-size:11px;text-decoration:none;color:var(--fg-2);
-    background:rgba(255,255,255,.05);border-left:2px solid var(--c);
+    background:rgba(28,36,96,.05);border-left:2px solid var(--c);
     padding:3px 5px;border-radius:4px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     transition:background .18s,color .18s;
   }
-  .ev:hover{background:rgba(255,255,255,.12);color:#fff}
+  .ev:hover{background:rgba(28,36,96,.12);color:var(--fg)}
   .more{font-size:10px;color:var(--mut-2);padding-left:3px}
 
   .agenda{display:flex;flex-direction:column;gap:14px}

@@ -65,7 +65,7 @@ import { Icon } from '../ui/icon';
   .prof-t b{font-family:var(--font-display);font-size:var(--fs-md)}
   .role{color:var(--acc-2);font-size:var(--fs-xs);font-weight:600}
   .note{color:var(--mut-2);font-size:var(--fs-xs);line-height:1.55}
-  .note.warn{color:#ff9db0}
+  .note.warn{color:#c2185b}
   .body{color:var(--fg-2);font-size:var(--fs-sm);line-height:1.6}
   .nums{display:flex;gap:28px}
   .nums>div{display:flex;flex-direction:column;gap:2px}

@@ -106,7 +106,7 @@ import { Icon } from '../ui/icon';
   }`,
   styles: `
   .back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--mut);font-size:var(--fs-sm);font-weight:600;margin-bottom:14px;transition:color .2s}
-  .back:hover{color:#fff}
+  .back:hover{color:var(--fg)}
   .page-head{margin-bottom:14px}
   .wrap{display:grid;grid-template-columns:1fr;gap:14px}
   .main-c{display:flex;flex-direction:column;gap:14px}
@@ -119,12 +119,12 @@ import { Icon } from '../ui/icon';
   .row{display:grid;grid-template-columns:1fr;gap:10px}
   .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .proj-chip{text-decoration:none;transition:background .2s,color .2s}
-  .proj-chip:hover{background:rgba(139,92,246,.3);color:#fff}
+  .proj-chip:hover{background:rgba(74,99,255,.3);color:var(--fg)}
   .who{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);color:var(--mut)}
   h2{font-size:var(--fs-h2)}
   .brief{color:var(--fg-2);font-size:var(--fs);line-height:1.65}
   .note{color:var(--mut-2);font-size:var(--fs-xs);margin-top:6px}
-  .confirm{background:rgba(255,107,138,.08);border:1px solid rgba(255,107,138,.35);border-radius:var(--r);padding:14px}
+  .confirm{background:rgba(255,59,92,.08);border:1px solid rgba(255,59,92,.35);border-radius:var(--r);padding:14px}
   .confirm p{font-size:var(--fs-sm);margin-bottom:10px;overflow-wrap:anywhere}
   .cf-act{display:flex;gap:8px;justify-content:flex-end}
   .del{align-self:flex-start}

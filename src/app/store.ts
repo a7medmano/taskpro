@@ -16,9 +16,9 @@ const TAGS = ['Design', 'Bug', 'Feature', 'Research', 'Review', 'Backend'];
 const KEY = 'taskpro-local-v2';
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export const COLS: { id: Status; label: string; color: string; hint: string }[] = [
-  { id: 'todo', label: 'To Do', color: '#8b93ff', hint: 'Not started' },
-  { id: 'progress', label: 'In Progress', color: '#f5b350', hint: 'Being worked on' },
-  { id: 'done', label: 'Done', color: '#4ade9f', hint: 'Completed' }
+  { id: 'todo', label: 'To Do', color: '#7c8cff', hint: 'Not started' },
+  { id: 'progress', label: 'In Progress', color: '#ff9a3c', hint: 'Being worked on' },
+  { id: 'done', label: 'Done', color: '#2ed6a0', hint: 'Completed' }
 ];
 
 @Injectable({ providedIn: 'root' })
