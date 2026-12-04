@@ -1,13 +1,14 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { Store, COLS, Status, Task, initials, hue } from './store';
 import { PROJECTS } from './demo';
 import { Icon } from './ui/icon';
 
 @Component({
   selector: 'app-board',
-  imports: [RouterLink, FormsModule, Icon],
+  imports: [RouterLink, FormsModule, Icon, CdkDropListGroup, CdkDropList, CdkDrag],
   template: `
   <div class="bar">
     <div class="filters">
@@ -81,19 +82,18 @@ import { Icon } from './ui/icon';
       }
     </div>
 
-    <div class="cols">
+    <div class="cols" cdkDropListGroup>
       @for (c of cols; track c.id) {
-        <section class="col" [class.cur]="view() === c.id" [class.over]="over() === c.id"
-          [attr.aria-label]="c.label + ' column'"
-          (dragover)="$event.preventDefault(); over.set(c.id)" (dragleave)="over.set(null)" (drop)="drop(c.id)">
+        <section class="col" [class.cur]="view() === c.id" [attr.aria-label]="c.label + ' column'">
           <header class="col-h">
             <i class="dot" [style.background]="c.color"></i>
             <h2>{{ c.label }}</h2>
             <span class="pill count">{{ s.by(c.id).length }}</span>
           </header>
-          <div class="list">
+          <div class="list" cdkDropList [cdkDropListData]="c.id" (cdkDropListDropped)="dropped($event)">
             @for (t of s.by(c.id).slice(0, limit()); track t.id) {
-              <article class="task" draggable="true" (dragstart)="drag = t.id" (dragend)="over.set(null)">
+              <article class="task" cdkDrag [cdkDragData]="t.id" [cdkDragStartDelay]="{ mouse: 0, touch: 220 }"
+                [class.flash]="s.flash() === t.id" animate.enter="task-in" animate.leave="task-out">
                 <a [routerLink]="['/task', t.id]" class="title">{{ t.title }}</a>
                 <div class="t-foot">
                   @if (s.user(t.userId); as u) {
@@ -167,7 +167,7 @@ import { Icon } from './ui/icon';
     padding:12px;transition:border-color .2s,background .2s;
   }
   .col.cur{display:flex}
-  .col.over{border-color:var(--acc);background:rgba(74,99,255,.08)}
+  .col:has(.cdk-drop-list-dragging),.col:has(.cdk-drop-list-receiving){border-color:var(--acc);background:rgba(74,99,255,.06)}
   .col-h{display:flex;align-items:center;gap:8px;padding:2px 2px 4px}
   .col-h h2{font-size:var(--fs-sm);letter-spacing:.02em}
   .col-h .dot{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:0 0 10px currentColor}
@@ -178,10 +178,10 @@ import { Icon } from './ui/icon';
   .task{
     display:flex;flex-direction:column;gap:10px;
     background:var(--panel);border:1px solid var(--line-2);border-radius:var(--r);
-    padding:12px;cursor:grab;
-    transition:border-color .2s,background .2s,transform .2s var(--ease),box-shadow .2s;
+    padding:12px;cursor:grab;touch-action:pan-y;
+    transition:border-color .2s,background .2s,box-shadow .2s;
   }
-  .task:hover{border-color:rgba(74,99,255,.5);background:var(--panel-2);transform:translateY(-2px);box-shadow:var(--sh-2)}
+  .task:hover{border-color:rgba(74,99,255,.5);background:var(--panel-2);box-shadow:var(--sh-2)}
   .task:active{cursor:grabbing}
   .title{
     text-decoration:none;color:var(--fg);font-weight:600;font-size:var(--fs);
@@ -232,11 +232,9 @@ export class Board {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   cols = COLS; initials = initials; hue = hue; projects = PROJECTS;
-  over = signal<Status | null>(null);
   view = signal<Status>('todo');
   limit = signal(15);
   adding = signal(false);
-  drag = 0;
   nt = { title: '', userId: 1, priority: 'Medium' as Task['priority'], status: 'todo' as Status };
   newProjectName() { return (this.s.proj(this.s.project() || 1) || PROJECTS[0]).name; }
 
@@ -263,10 +261,9 @@ export class Board {
     this.s.clearFilters();
     this.router.navigate([], { relativeTo: this.route, replaceUrl: true, queryParams: {} });
   }
-  drop(st: Status) {
-    this.over.set(null);
-    if (this.drag) this.s.move(this.drag, st);
-    this.drag = 0;
+  /** CDK drop: same column reorders, another column moves the card there. */
+  dropped(e: CdkDragDrop<Status>) {
+    this.s.reorder(e.item.data as number, e.container.data, e.currentIndex);
   }
   create() {
     const title = this.nt.title.trim();

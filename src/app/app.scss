@@ -56,6 +56,15 @@
   color:var(--acc-2);background:var(--acc-soft);border:1px dashed var(--acc-line);
   border-radius:var(--r-full);padding:4px 9px;cursor:help;
 }
+.livechip{
+  display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-family:var(--font-body);
+  font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;
+  color:var(--mut);background:#fff;border:1px solid var(--line);border-radius:var(--r-full);padding:4px 9px;
+}
+.livechip i{width:7px;height:7px;border-radius:50%;background:#b9c2ff}
+.livechip.on{color:#0f8a5f;border-color:#9fe0c4}
+.livechip.on i{background:#2ed6a0;animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(46,214,160,.18)}}
 .btn-icon.on{color:var(--acc-2);border-color:var(--acc-line);background:var(--acc-soft)}
 .rd{
   position:absolute;top:8px;right:9px;width:8px;height:8px;border-radius:50%;
