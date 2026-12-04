@@ -6,7 +6,7 @@ A project board built in Angular. It shows task records from the public JSONPlac
 
 ## Live URL
 
-https://taskpro-ahmed.vercel.app/
+https://taskpro-ng.vercel.app/
 
 ## Stack
 
