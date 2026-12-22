@@ -10,7 +10,9 @@ var port = Environment.GetEnvironmentVariable("PORT");
 if (!string.IsNullOrWhiteSpace(port)) builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
 builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseNpgsql(ResolveConnectionString(builder.Configuration)));
+    options.UseNpgsql(ResolveConnectionString(builder.Configuration), npgsql =>
+        // Keep the migration history next to the tables, never in public: this database may be shared.
+        npgsql.MigrationsHistoryTable("__EFMigrationsHistory", AppDbContext.Schema)));
 
 builder.Services.AddProblemDetails();
 builder.Services.AddControllers().AddJsonOptions(options =>
@@ -72,11 +74,14 @@ static string ResolveConnectionString(IConfiguration config)
             Database = uri.AbsolutePath.TrimStart('/'),
             Username = Uri.UnescapeDataString(userInfo[0]),
             Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "",
-            SslMode = SslMode.Require
+            SslMode = SslMode.Require,
+            // Unqualified names resolve only inside TaskPro's own schema.
+            SearchPath = AppDbContext.Schema
         };
         return builder.ConnectionString;
     }
 
-    return config.GetConnectionString("Default")
+    var connectionString = config.GetConnectionString("Default")
         ?? "Host=localhost;Port=5432;Database=taskpro;Username=postgres;Password=postgres";
+    return new NpgsqlConnectionStringBuilder(connectionString) { SearchPath = AppDbContext.Schema }.ConnectionString;
 }
