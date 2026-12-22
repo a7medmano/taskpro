@@ -1,0 +1,7 @@
+{
+  "buildCommand": "npm run build -- --base-href ./",
+  "outputDirectory": "dist/taskpro/browser",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "https://taskpro-rt3h.onrender.com/api/$1" }
+  ]
+}

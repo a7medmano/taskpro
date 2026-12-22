@@ -4,11 +4,11 @@ A project board built in Angular, backed by an ASP.NET Core API and Postgres. Th
 
 ## Live
 
-App: https://taskpro-rt3h.onrender.com
+App: https://taskpro-ng.vercel.app
 
-API docs: https://taskpro-rt3h.onrender.com/swagger
+API: https://taskpro-rt3h.onrender.com (Swagger UI at https://taskpro-rt3h.onrender.com/swagger)
 
-It runs on a free Render instance, so the first request after a quiet spell takes about 50 seconds while it wakes up. Its Postgres database is a free Render database, shared with another project, and TaskPro keeps all of its tables in its own `taskpro` schema.
+The app is a static Angular build on Vercel. Its `/api/*` requests are rewritten to the Render service (see `vercel.json`), so the browser talks to a single origin and no CORS setup is needed. The API runs on a free Render instance, so the first request after a quiet spell takes about 50 seconds while it wakes up. Its Postgres database is a free Render database shared with another project, and TaskPro keeps every table in its own `taskpro` schema.
 
 <p>
   <img src="docs/screenshots/desktop.webp" alt="taskpro on desktop" width="68%" />
@@ -134,7 +134,7 @@ Output: `dist/taskpro/browser`. The app uses hash routing (`/#/tasks`), so it ne
 
 ## Deploy
 
-Deployed on Render as the web service `taskpro` (Oregon, free plan), built from `Dockerfile` on push to `main`. The database is the workspace's existing free Postgres instance; the API creates and uses the `taskpro` schema, and its `search_path` is pinned to that schema so nothing it does can touch the `public` tables another project keeps there.
+The API is deployed on Render as the web service `taskpro` (Oregon, free plan), built from `Dockerfile`. The app is deployed on Vercel as the project `taskpro-ahmed`, served on `taskpro-ng.vercel.app`. The database is the workspace's existing free Postgres instance; the API creates and uses the `taskpro` schema, and its `search_path` is pinned to that schema so nothing it does can touch the `public` tables another project keeps there.
 
 The repository carries the pieces for a fresh deploy too. The Dockerfile has not been built in the environment that wrote this, because there is no Docker there; the commands inside it are the same ones that were run by hand locally.
 
@@ -171,6 +171,7 @@ src/
     pages/            dashboard, tasks, detail, projects, team, calendar, settings
     ui/icon.ts        inline SVG icons
 proxy.conf.json       dev server proxy to the API
+vercel.json           static build settings and the /api rewrite to Render
 Dockerfile            Angular + API in one image
 render.yaml           Render blueprint (web service + Postgres)
 ```
