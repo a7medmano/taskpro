@@ -86,7 +86,6 @@ export class Live implements OnDestroy {
     clearTimeout(this.retry);
     if (this.sock) { this.sock.onclose = null; this.sock.close(); this.sock = null; }
   }
-  toggle() { this.enabled() ? this.stop() : this.start(); }
 
   private connect() {
     this.status.set(this.attempt ? 'reconnecting' : 'connecting');

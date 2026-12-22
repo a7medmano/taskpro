@@ -7,7 +7,7 @@ import { Icon } from './ui/icon';
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, Icon],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  host: { class: 'block' }
 })
 export class App {
   s = inject(Store);
@@ -24,6 +24,14 @@ export class App {
   tabs = this.nav;
   bell = signal(false);
   menu = signal(false);
+
+  /** The round icon button in the top bar, in its quiet and its pressed state. */
+  btnIcon(active: boolean) {
+    const base = 'relative grid h-10 w-10 place-items-center rounded-full border p-0 ';
+    return active
+      ? base + 'border-acc-line bg-acc-soft text-acc-2'
+      : base + 'border-line bg-white text-fg-2 hover:border-acc-line hover:bg-acc-soft hover:text-acc-2';
+  }
 
   constructor() { this.s.load(); }
 

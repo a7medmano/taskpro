@@ -21,13 +21,9 @@ const P: Record<string, string[]> = {
   download: ['M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'M7 10l5 5 5-5', 'M12 15V3'],
   clock: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M12 7v5l3 2'],
   alert: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 8v5', 'M12 16.5h.01'],
-  filter: ['M4 6h16', 'M7 12h10', 'M10 18h4'],
   spark: ['M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z'],
   info: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 11v5', 'M12 7.5h.01'],
-  grid: ['M3 9h18', 'M3 15h18', 'M9 3v18', 'M15 3v18'],
   'check-circle': ['M21 11.1V12a9 9 0 1 1-5.3-8.2', 'M21 5l-9 9-3-3'],
-  'circle': ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z'],
-  'dot': ['M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
 };
 
 @Component({
@@ -36,11 +32,11 @@ const P: Record<string, string[]> = {
     [attr.stroke-width]="weight()" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     @for (d of paths(); track d) { <path [attr.d]="d" /> }
   </svg>`,
-  styles: `:host{display:inline-flex;flex:none;line-height:0}`
+  host: { class: 'inline-flex flex-none leading-[0]' }
 })
 export class Icon {
   name = input.required<string>();
   size = input(18);
   weight = input(1.8);
-  paths = () => P[this.name()] ?? P['dot'];
+  paths = () => P[this.name()] ?? ['M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'];
 }

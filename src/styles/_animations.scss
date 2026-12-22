@@ -1,0 +1,101 @@
+// Keyframes and the animation classes Angular's animate.enter / animate.leave hooks
+// name in the templates. A utility cannot carry a keyframe, so these stay here and the
+// templates only say which of them to play.
+
+@keyframes sp {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sh {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes in-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes out-down {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+@keyframes pop-in-k {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes flash-k {
+  0% {
+    box-shadow: 0 0 0 0 rgba(74, 99, 255, 0.55);
+    background: var(--acc-3);
+  }
+  100% {
+    box-shadow: 0 0 0 12px rgba(74, 99, 255, 0);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    box-shadow: 0 0 0 5px rgba(46, 214, 160, 0.18);
+  }
+}
+
+.spinner {
+  animation: sp 0.8s linear infinite;
+}
+
+.skel {
+  animation: sh 1.3s infinite;
+}
+
+.task-in {
+  animation: in-up 0.32s var(--ease) both;
+}
+
+.task-out {
+  animation: out-down 0.2s ease-in both;
+}
+
+.toast-in {
+  animation: in-up 0.28s var(--ease) both;
+}
+
+.toast-out {
+  animation: out-down 0.2s ease-in both;
+}
+
+.pop-in {
+  animation: pop-in-k 0.18s var(--ease) both;
+  transform-origin: top right;
+}
+
+.pop-out {
+  animation: out-down 0.12s ease-in both;
+}
+
+.flash {
+  animation: flash-k 1.6s ease-out;
+}
+
+.live-pulse {
+  animation: pulse 1.8s ease-in-out infinite;
+}

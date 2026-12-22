@@ -3,147 +3,111 @@ import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { map } from 'rxjs';
-import { Store, COLS, initials, hue } from '../store';
+import { Store, COLS, initials } from '../store';
 import { commentsFor } from '../demo';
 import { Icon } from '../ui/icon';
+import { priorityPill, ui } from '../ui/classes';
 
 @Component({
   selector: 'app-detail',
   imports: [RouterLink, FormsModule, Icon],
   template: `
-  <a routerLink="/tasks" class="back"><app-icon name="arrow-left" [size]="15" /> Back to board</a>
+  <a routerLink="/tasks" class="mb-[14px] inline-flex items-center gap-[6px] text-sm font-semibold text-mut no-underline transition-[color] duration-200 hover:text-fg"><app-icon name="arrow-left" [size]="15" /> Back to board</a>
 
-  @if (s.loading()) { <div class="spinner"></div> }
+  @if (s.loading()) { <div [class]="ui.spinner"></div> }
   @else if (!task()) {
-    <div class="card missing">
+    <div [class]="ui.card + ' flex flex-col items-start gap-[10px]'">
       <app-icon name="alert" [size]="20" />
-      <h2>This task is not on the board</h2>
-      <p class="muted">It may have been deleted, or the link is out of date.</p>
-      <a class="btn btn-ghost btn-sm" routerLink="/tasks">Go to the board</a>
+      <h2 class="mb-3 text-h2">This task is not on the board</h2>
+      <p class="m-0 text-mut">It may have been deleted, or the link is out of date.</p>
+      <a [class]="ui.btnSm + ' ' + ui.btnGhost" routerLink="/tasks">Go to the board</a>
     </div>
   } @else {
-    <div class="page-head">
-      <p class="eyebrow">Task {{ task()!.id }} · {{ project().name }}</p>
+    <div class="mb-[14px]">
+      <p [class]="ui.eyebrow">Task {{ task()!.id }} · {{ project().name }}</p>
     </div>
 
-    <div class="wrap">
-      <div class="card main-c">
-        <label class="fld">Title
-          <textarea class="ti" rows="2" [ngModel]="task()!.title"
+    <div class="grid grid-cols-1 gap-[14px] lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-4">
+      <div [class]="ui.card + ' flex flex-col gap-[14px]'">
+        <label [class]="ui.field">Title
+          <textarea class="-ml-[10px] w-[calc(100%+20px)] resize-none overflow-hidden border border-transparent bg-transparent px-[10px] py-[6px] font-display text-[clamp(18px,4.6vw,22px)] font-bold leading-[1.3] tracking-[-.01em] [field-sizing:content] hover:border-line" rows="2" [ngModel]="task()!.title"
             (change)="s.update(task()!.id, { title: $any($event.target).value.trim() || task()!.title })"
             (input)="grow($event)" aria-label="Task title"></textarea>
         </label>
 
-        <div class="row">
-          <label class="fld">Column
-            <select [ngModel]="task()!.status" (ngModelChange)="s.move(task()!.id, $event)" aria-label="Column">
+        <div class="grid grid-cols-1 gap-[10px] sm:grid-cols-3">
+          <label [class]="ui.field">Column
+            <select [class]="ui.select" [ngModel]="task()!.status" (ngModelChange)="s.move(task()!.id, $event)" aria-label="Column">
               @for (c of cols; track c.id) { <option [value]="c.id">{{ c.label }}</option> }
             </select>
           </label>
-          <label class="fld">Assignee
-            <select [ngModel]="task()!.userId" (ngModelChange)="s.update(task()!.id, { userId: +$event })" aria-label="Assignee">
+          <label [class]="ui.field">Assignee
+            <select [class]="ui.select" [ngModel]="task()!.userId" (ngModelChange)="s.update(task()!.id, { userId: +$event })" aria-label="Assignee">
               @for (u of s.users(); track u.id) { <option [ngValue]="u.id">{{ u.name }}</option> }
             </select>
           </label>
-          <label class="fld"><span class="lab">Priority</span>
-            <select [ngModel]="task()!.priority" (ngModelChange)="s.update(task()!.id, { priority: $event })" aria-label="Priority">
+          <label [class]="ui.field"><span [class]="ui.fieldLabel">Priority</span>
+            <select [class]="ui.select" [ngModel]="task()!.priority" (ngModelChange)="s.update(task()!.id, { priority: $event })" aria-label="Priority">
               <option>High</option><option>Medium</option><option>Low</option>
             </select>
           </label>
         </div>
 
-        <div class="chips">
-          <a class="pill tag proj-chip" [routerLink]="['/tasks']" [queryParams]="{ project: project().id }">
+        <div class="flex flex-wrap items-center gap-2">
+          <a [class]="ui.pill + ' ' + ui.pillTag + ' no-underline transition-[background-color,color] duration-200 hover:bg-[rgba(74,99,255,.3)] hover:text-fg'" [routerLink]="['/tasks']" [queryParams]="{ project: project().id }">
             {{ project().name }}
           </a>
-          <span class="pill tag" title="Label stored on the task">{{ task()!.tag }}</span>
-          <span class="pill der" [class]="'pill der ' + task()!.priority" title="Priority stored on the task">{{ task()!.priority }} priority</span>
+          <span [class]="ui.pill + ' ' + ui.pillTag" title="Label stored on the task">{{ task()!.tag }}</span>
+          <span [class]="ui.pill + ' border-dashed ' + priorityPill(task()!.priority)" title="Priority stored on the task">{{ task()!.priority }} priority</span>
           @if (s.user(task()!.userId); as u) {
-            <span class="who"><span class="av xs" [style.--h]="u.hue">{{ initials(u.name) }}</span>{{ u.name }}</span>
+            <span class="inline-flex items-center gap-[6px] text-xs text-mut"><span [class]="ui.avXs" [style.--h]="u.hue">{{ initials(u.name) }}</span>{{ u.name }}</span>
           }
         </div>
-        <p class="note">The label and the priority are columns on the task in the API. Changes here are saved straight away.</p>
+        <p class="mt-[6px] text-xs text-mut-2">The label and the priority are columns on the task in the workspace database. Changes here are saved straight away.</p>
 
-        <hr class="hr" />
+        <hr class="my-4 h-px border-0 bg-line-2" />
 
-        <h2>Project brief</h2>
-        <p class="brief">{{ project().brief }}</p>
-        <p class="note">The brief is stored on the board in the API.</p>
+        <h2 class="mb-3 text-h2">Project brief</h2>
+        <p class="m-0 text leading-[1.65] text-fg-2">{{ project().brief }}</p>
+        <p class="mt-[6px] text-xs text-mut-2">The brief is stored on the board in the workspace database.</p>
 
-        <hr class="hr" />
+        <hr class="my-4 h-px border-0 bg-line-2" />
 
         @if (!confirm()) {
-          <button class="btn btn-danger del" (click)="confirm.set(true)"><app-icon name="trash" [size]="15" /> Delete task</button>
+          <button [class]="ui.btn + ' ' + ui.btnDanger + ' self-start'" (click)="confirm.set(true)"><app-icon name="trash" [size]="15" /> Delete task</button>
         } @else {
-          <div class="confirm">
-            <p>Delete “{{ task()!.title }}” from this board?</p>
-            <div class="cf-act">
-              <button class="btn btn-quiet btn-sm" (click)="confirm.set(false)">Cancel</button>
-              <button class="btn btn-danger btn-sm" (click)="del()">Yes, delete</button>
+          <div class="rounded border border-[rgba(255,59,92,.35)] bg-[rgba(255,59,92,.08)] p-[14px]">
+            <p class="mb-[10px] text-sm [overflow-wrap:anywhere]">Delete “{{ task()!.title }}” from this board?</p>
+            <div class="flex justify-end gap-2">
+              <button [class]="ui.btnSm + ' ' + ui.btnQuiet" (click)="confirm.set(false)">Cancel</button>
+              <button [class]="ui.btnSm + ' ' + ui.btnDanger" (click)="del()">Yes, delete</button>
             </div>
           </div>
         }
       </div>
 
-      <aside class="card side-c">
-        <div class="side-h">
-          <h2>Comments</h2>
-          <span class="pill count">{{ comments().length }}</span>
+      <aside [class]="ui.card + ' lg:sticky lg:top-[88px]'">
+        <div class="flex items-center justify-between gap-[10px]">
+          <h2 class="mb-3 text-h2">Comments</h2>
+          <span [class]="ui.pill + ' ' + ui.pillCount">{{ comments().length }}</span>
         </div>
-        <p class="note">Demo comments, written for TaskPro</p>
+        <p class="mt-[6px] text-xs text-mut-2">Demo comments, written for TaskPro</p>
         @for (c of comments(); track c.id) {
-          <article class="cm">
-            <span class="av sm" [style.--h]="c.by.hue">{{ initials(c.by.name) }}</span>
-            <div class="cm-b">
-              <b>{{ c.by.name }}</b>
-              <span class="role">{{ c.by.role }}</span>
-              <p>{{ c.text }}</p>
+          <article class="flex gap-[10px] border-b border-line-2 py-[14px] last:border-b-0 last:pb-0">
+            <span [class]="ui.avXs" [style.--h]="c.by.hue">{{ initials(c.by.name) }}</span>
+            <div class="min-w-0">
+              <b class="block text-sm [overflow-wrap:anywhere]">{{ c.by.name }}</b>
+              <span class="mt-px block text-xs text-mut-2">{{ c.by.role }}</span>
+              <p class="mt-[6px] text-sm leading-[1.55] text-mut [overflow-wrap:anywhere]">{{ c.text }}</p>
             </div>
           </article>
         }
       </aside>
     </div>
-  }`,
-  styles: `
-  .back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--mut);font-size:var(--fs-sm);font-weight:600;margin-bottom:14px;transition:color .2s}
-  .back:hover{color:var(--fg)}
-  .page-head{margin-bottom:14px}
-  .wrap{display:grid;grid-template-columns:1fr;gap:14px}
-  .main-c{display:flex;flex-direction:column;gap:14px}
-  .ti{
-    font-family:var(--font-display);font-size:clamp(18px,4.6vw,22px);font-weight:700;letter-spacing:-.01em;
-    line-height:1.3;background:transparent;border-color:transparent;padding:6px 10px;
-    margin-left:-10px;width:calc(100% + 20px);resize:none;overflow:hidden;field-sizing:content;
-  }
-  .ti:hover{border-color:var(--line)}
-  .row{display:grid;grid-template-columns:1fr;gap:10px}
-  .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-  .proj-chip{text-decoration:none;transition:background .2s,color .2s}
-  .proj-chip:hover{background:rgba(74,99,255,.3);color:var(--fg)}
-  .who{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);color:var(--mut)}
-  h2{font-size:var(--fs-h2)}
-  .brief{color:var(--fg-2);font-size:var(--fs);line-height:1.65}
-  .note{color:var(--mut-2);font-size:var(--fs-xs);margin-top:6px}
-  .confirm{background:rgba(255,59,92,.08);border:1px solid rgba(255,59,92,.35);border-radius:var(--r);padding:14px}
-  .confirm p{font-size:var(--fs-sm);margin-bottom:10px;overflow-wrap:anywhere}
-  .cf-act{display:flex;gap:8px;justify-content:flex-end}
-  .del{align-self:flex-start}
-  .side-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .cm{display:flex;gap:10px;padding:14px 0;border-bottom:1px solid var(--line-2)}
-  .cm:last-child{border-bottom:0;padding-bottom:0}
-  .cm-b{min-width:0}
-  .cm-b b{display:block;font-size:var(--fs-sm);overflow-wrap:anywhere}
-  .role{display:block;color:var(--mut-2);font-size:var(--fs-xs);margin-top:1px}
-  .cm-b p{margin-top:6px;color:var(--mut);font-size:var(--fs-sm);line-height:1.55;overflow-wrap:anywhere}
-  .missing{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-  @media (min-width:760px){.row{grid-template-columns:repeat(3,1fr)}}
-  @media (min-width:1080px){
-    .wrap{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
-    .side-c{position:sticky;top:88px}
   }`
 })
 export class Detail {
-  s = inject(Store); r = inject(Router); cols = COLS; initials = initials; hue = hue;
+  s = inject(Store); r = inject(Router); cols = COLS; initials = initials; ui = ui; priorityPill = priorityPill;
   id = toSignal(inject(ActivatedRoute).paramMap.pipe(map(p => +(p.get('id') || 0))), { initialValue: 0 });
   task = computed(() => this.s.tasks().find(t => t.id === this.id()));
   project = computed(() => this.s.proj(this.task()?.projectId ?? 1) ?? { id: 0, name: 'No board', brief: '', position: 0, taskCount: 0 });

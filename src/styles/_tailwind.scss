@@ -1,0 +1,5 @@
+// Tailwind's three layers, in their own partial so styles.scss can keep every @use
+// above them (Sass requires @use to come before any other rule).
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

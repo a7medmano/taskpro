@@ -27,10 +27,3 @@ export function placeInColumn<T extends Orderable>(all: T[], visible: T[], id: n
   }
   return [moved, ...rest];
 }
-
-/** Sort `items` by a saved list of ids. Unknown ids keep their relative order, after the known ones. */
-export function applyOrder<T extends { id: number }>(items: T[], order: number[] | undefined): T[] {
-  if (!order?.length) return items;
-  const pos = new Map(order.map((id, i) => [id, i] as const));
-  return [...items].sort((a, b) => (pos.get(a.id) ?? 1e9) - (pos.get(b.id) ?? 1e9));
-}

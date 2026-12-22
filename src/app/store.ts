@@ -15,11 +15,10 @@ export interface Task {
   columnId: number; labels: string[];
 }
 
-export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-export const COLS: { id: Status; label: string; color: string; hint: string }[] = [
-  { id: 'todo', label: 'To Do', color: '#7c8cff', hint: 'Not started' },
-  { id: 'progress', label: 'In Progress', color: '#ff9a3c', hint: 'Being worked on' },
-  { id: 'done', label: 'Done', color: '#2ed6a0', hint: 'Completed' }
+export const COLS: { id: Status; label: string; color: string }[] = [
+  { id: 'todo', label: 'To Do', color: '#7c8cff' },
+  { id: 'progress', label: 'In Progress', color: '#ff9a3c' },
+  { id: 'done', label: 'Done', color: '#2ed6a0' }
 ];
 
 /** Avatar hues come from the API's members; this keeps `hue()` usable from templates. */

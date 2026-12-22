@@ -2,41 +2,42 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Store, COLS, initials, hue } from '../store';
 import { Icon } from '../ui/icon';
+import { ui } from '../ui/classes';
 
 @Component({
   selector: 'app-calendar',
   imports: [RouterLink, Icon],
   template: `
-  <div class="page-head">
-    <p class="eyebrow">Schedule</p>
-    <h1>Calendar</h1>
-    <p class="sub">The API does not store due dates yet, so TaskPro gives each task a date derived from its id, spread over the next 30 days. These dates are not server data.</p>
+  <div [class]="ui.pageHead">
+    <p [class]="ui.eyebrow">Schedule</p>
+    <h1 [class]="ui.pageTitle">Calendar</h1>
+    <p [class]="ui.pageSub">The workspace does not store due dates yet, so TaskPro gives each task a date derived from its id, spread over the next 30 days. These dates are not server data.</p>
   </div>
 
-  <div class="toolbar">
-    <div class="monthnav">
-      <button class="btn-icon" (click)="shift(-1)" aria-label="Previous month"><app-icon name="chev-left" [size]="18" /></button>
-      <h2>{{ label() }}</h2>
-      <button class="btn-icon" (click)="shift(1)" aria-label="Next month"><app-icon name="chev-right" [size]="18" /></button>
+  <div class="mb-[14px] flex items-center justify-between gap-3">
+    <div class="flex min-w-0 items-center gap-[10px]">
+      <button class="relative grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-line bg-white p-0 text-fg-2 hover:border-acc-line hover:bg-acc-soft hover:text-acc-2" (click)="shift(-1)" aria-label="Previous month"><app-icon name="chev-left" [size]="18" /></button>
+      <h2 class="whitespace-nowrap text-md">{{ label() }}</h2>
+      <button class="relative grid h-10 w-10 cursor-pointer place-items-center rounded-full border border-line bg-white p-0 text-fg-2 hover:border-acc-line hover:bg-acc-soft hover:text-acc-2" (click)="shift(1)" aria-label="Next month"><app-icon name="chev-right" [size]="18" /></button>
     </div>
-    <button class="btn btn-quiet btn-sm" (click)="today()">Today</button>
+    <button [class]="ui.btnSm + ' ' + ui.btnQuiet" (click)="today()">Today</button>
   </div>
 
-  @if (s.loading()) { <div class="spinner"></div> }
-  @else if (s.error()) { <div class="err"><app-icon name="alert" [size]="18" /> {{ s.error() }}</div> }
+  @if (s.loading()) { <div [class]="ui.spinner"></div> }
+  @else if (s.error()) { <div [class]="ui.err"><app-icon name="alert" [size]="18" /> {{ s.error() }}</div> }
   @else {
-    <div class="card month">
-      <div class="grid head">@for (d of days; track d) { <b>{{ d }}</b> }</div>
-      <div class="grid">
+    <div [class]="ui.card + ' hidden md:block'">
+      <div class="grid grid-cols-7 gap-[5px]">@for (d of days; track d) { <b class="pt-[2px] pb-[6px] text-center text-micro font-bold uppercase tracking-[.1em] text-mut-2">{{ d }}</b> }</div>
+      <div class="grid grid-cols-7 gap-[5px]">
         @for (c of cells(); track $index) {
-          <div class="cell" [class.out]="!c.day" [class.today]="c.today">
+          <div [class]="cellClass(c)">
             @if (c.day) {
-              <span class="n">{{ c.day }}</span>
+              <span [class]="'text-xs font-bold ' + (c.today ? 'text-acc-2' : 'text-mut')">{{ c.day }}</span>
               @for (t of c.tasks.slice(0, 2); track t.id) {
-                <a [routerLink]="['/task', t.id]" class="ev" [style.--c]="col(t.status)" [title]="t.title">{{ t.title }}</a>
+                <a [routerLink]="['/task', t.id]" class="overflow-hidden text-ellipsis whitespace-nowrap rounded-[4px] border-l-2 border-l-[color:var(--c)] bg-[rgba(28,36,96,.05)] px-[5px] py-[3px] text-[11px] text-fg-2 no-underline transition-[background-color,color] duration-[180ms] hover:bg-[rgba(28,36,96,.12)] hover:text-fg" [style.--c]="col(t.status)" [title]="t.title">{{ t.title }}</a>
               }
               @if (c.tasks.length > 2) {
-                <span class="more">+{{ c.tasks.length - 2 }} more</span>
+                <span class="pl-[3px] text-[10px] text-mut-2">+{{ c.tasks.length - 2 }} more</span>
               }
             }
           </div>
@@ -44,25 +45,25 @@ import { Icon } from '../ui/icon';
       </div>
     </div>
 
-    <div class="agenda">
+    <div class="flex flex-col gap-[14px] md:hidden">
       @if (!agenda().length) {
-        <div class="empty card">
+        <div [class]="ui.empty + ' ' + ui.card">
           <app-icon name="calendar" [size]="20" />
-          <span class="big">Nothing due in {{ label() }}</span>
+          <span [class]="ui.emptyBig">Nothing due in {{ label() }}</span>
           <span>Use the arrows to look at another month.</span>
         </div>
       }
       @for (d of agenda(); track d.key) {
-        <section class="day">
-          <header><b>{{ d.day }}</b><span>{{ d.weekday }}</span>
-            @if (d.today) { <em class="pill tag">Today</em> }
+        <section class="flex flex-col gap-[6px]">
+          <header class="flex items-center gap-2 px-[2px] pt-0 pb-[2px]"><b class="font-display text-md">{{ d.day }}</b><span class="text-micro font-bold uppercase tracking-[.1em] text-mut-2">{{ d.weekday }}</span>
+            @if (d.today) { <em [class]="ui.pill + ' ' + ui.pillTag + ' ml-auto not-italic'">Today</em> }
           </header>
           @for (t of d.tasks; track t.id) {
-            <a class="row" [routerLink]="['/task', t.id]">
-              <i [style.background]="col(t.status)"></i>
-              <span class="tt">{{ t.title }}</span>
+            <a class="flex min-w-0 items-center gap-[10px] rounded-sm border border-line bg-card px-3 py-[11px] text-fg no-underline transition-[border-color,background-color,transform] duration-200 hover:translate-x-[2px] hover:border-acc-line hover:bg-panel-2" [routerLink]="['/task', t.id]">
+              <i class="h-[18px] w-[3px] flex-none rounded-[2px]" [style.background]="col(t.status)"></i>
+              <span class="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-sm font-semibold">{{ t.title }}</span>
               @if (s.user(t.userId); as u) {
-                <span class="av xs" [style.--h]="hue(u.id)" [title]="u.name">{{ initials(u.name) }}</span>
+                <span [class]="ui.avXs" [style.--h]="hue(u.id)" [title]="u.name">{{ initials(u.name) }}</span>
               }
             </a>
           }
@@ -70,68 +71,26 @@ import { Icon } from '../ui/icon';
       }
     </div>
 
-    <p class="legend">
-      <b>From the API:</b> the tasks and their columns. <b>Derived by TaskPro:</b> every date on this page.
+    <p [class]="ui.legend">
+      <b class="font-bold text-fg-2">From the workspace:</b> the tasks and their columns. <b class="font-bold text-fg-2">Derived by TaskPro:</b> every date on this page.
     </p>
-  }`,
-  styles: `
-  .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-  .monthnav{display:flex;align-items:center;gap:10px;min-width:0}
-  .monthnav h2{font-size:var(--fs-md);white-space:nowrap}
-  .month{display:none}
-  .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-  .head b{text-align:center;color:var(--mut-2);font-size:var(--fs-micro);letter-spacing:.1em;text-transform:uppercase;padding:2px 0 6px;font-weight:700}
-  .cell{
-    min-height:92px;border:1px solid var(--line-2);border-radius:var(--r-xs);
-    padding:5px;background:rgba(28,36,96,.015);
-    display:flex;flex-direction:column;gap:4px;overflow:hidden;min-width:0;
-    transition:border-color .2s,background .2s;
-  }
-  .cell:hover{border-color:var(--line);background:rgba(28,36,96,.04)}
-  .cell.out{background:transparent;border-color:transparent}
-  .cell.today{border-color:var(--acc-line);background:var(--acc-soft)}
-  .n{font-size:var(--fs-xs);font-weight:700;color:var(--mut)}
-  .cell.today .n{color:var(--acc-2)}
-  .ev{
-    font-size:11px;text-decoration:none;color:var(--fg-2);
-    background:rgba(28,36,96,.05);border-left:2px solid var(--c);
-    padding:3px 5px;border-radius:4px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    transition:background .18s,color .18s;
-  }
-  .ev:hover{background:rgba(28,36,96,.12);color:var(--fg)}
-  .more{font-size:10px;color:var(--mut-2);padding-left:3px}
-
-  .agenda{display:flex;flex-direction:column;gap:14px}
-  .day{display:flex;flex-direction:column;gap:6px}
-  .day header{display:flex;align-items:center;gap:8px;padding:0 2px 2px}
-  .day header b{font-family:var(--font-display);font-size:var(--fs-md)}
-  .day header span{font-size:var(--fs-micro);letter-spacing:.1em;text-transform:uppercase;color:var(--mut-2);font-weight:700}
-  .day header em{font-style:normal;margin-left:auto}
-  .row{
-    display:flex;align-items:center;gap:10px;min-width:0;
-    background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);
-    padding:11px 12px;text-decoration:none;color:var(--fg);
-    transition:border-color .2s,background .2s,transform .2s var(--ease);
-  }
-  .row:hover{border-color:var(--acc-line);background:var(--panel-2);transform:translateX(2px)}
-  .row i{width:3px;height:18px;border-radius:2px;flex:none}
-  .tt{flex:1;min-width:0;font-size:var(--fs-sm);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-  .legend{margin:16px 0 0;font-size:var(--fs-xs);color:var(--mut);border-top:1px solid var(--line-2);padding-top:12px}
-  .legend b{color:var(--fg-2)}
-
-  @media (min-width:900px){
-    .month{display:block}
-    .agenda{display:none}
   }`
 })
 export class Calendar {
-  s = inject(Store); initials = initials; hue = hue;
+  s = inject(Store); initials = initials; hue = hue; ui = ui;
   days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   ref = signal(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   label = computed(() => this.ref().toLocaleString('en', { month: 'long', year: 'numeric' }));
   col(st: string) { return COLS.find(c => c.id === st)!.color; }
+
+  /** A day cell: an empty lead-in, a plain day, or today. */
+  cellClass(c: { day: number; today: boolean }) {
+    const base = 'flex min-h-[92px] min-w-0 flex-col gap-1 overflow-hidden rounded-xs border p-[5px] transition-[border-color,background-color] duration-200 ';
+    if (!c.day) return base + 'border-transparent bg-transparent';
+    if (c.today) return base + 'border-acc-line bg-acc-soft';
+    return base + 'border-line-2 bg-[rgba(28,36,96,.015)] hover:border-line hover:bg-[rgba(28,36,96,.04)]';
+  }
+
   shift(n: number) { const r = this.ref(); this.ref.set(new Date(r.getFullYear(), r.getMonth() + n, 1)); }
   today() { const n = new Date(); this.ref.set(new Date(n.getFullYear(), n.getMonth(), 1)); }
   due(id: number) {

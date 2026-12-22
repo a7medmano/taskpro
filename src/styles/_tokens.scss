@@ -1,0 +1,142 @@
+// TaskPro design tokens.
+//
+// One Sass map per family. Each map is emitted once, as CSS custom properties on
+// :root, and the Tailwind theme in tailwind.config.js reads those properties. So a
+// colour, radius, type step or spacing value changes here and nowhere else, and both
+// the utility classes and the few hand-written rules follow.
+@use 'sass:map';
+
+$colors: (
+  'bg': #e9ecfb,
+  'card': #ffffff,
+  'panel': #f5f6ff,
+  'panel-2': #eef0fb,
+  'fg': #1c2460,
+  'fg-2': #3a4380,
+  'mut': #6a73a8,
+  'mut-2': #7c85b8,
+  'line': #d3d8f3,
+  'line-2': #dfe3f7,
+  'acc': #4a63ff,
+  'acc-2': #3a4de0,
+  'acc-3': #e4e8ff,
+  'acc-3-line': #b9c2ff,
+  'acc-soft': rgba(74, 99, 255, 0.12),
+  'acc-line': rgba(74, 99, 255, 0.4),
+  'ok': #0f8a5f,
+  'warn': #b26a00,
+  'bad': #c2185b,
+  'todo': #7c8cff,
+  'prog': #ff9a3c,
+  'done': #2ed6a0,
+  // Status tints, shared by the priority pills, the error box and the danger button.
+  'hi-bg': #ffe0ea,
+  'hi-line': #f3a6bf,
+  'med-bg': #fff0d1,
+  'med-line': #f0d18a,
+  'low-bg': #d7f5e8,
+  'low-line': #9fe0c4,
+  'bad-bg': #ffe3ec,
+  'bad-bg-2': #ffd0de,
+  'bad-line': #f3a6bf,
+  'bad-ink': #a3134c,
+);
+
+$gradients: (
+  'grad': linear-gradient(135deg, #5a6cff, #3d4de0),
+);
+
+$radii: (
+  'r-xs': 8px,
+  'r-sm': 12px,
+  'r': 16px,
+  'r-lg': 20px,
+  'r-xl': 24px,
+  'r-full': 999px,
+);
+
+// Tailwind's spacing scale already counts in 4px steps, so these keep the named
+// values and let the utilities read them from here.
+$spacing: (
+  'sp-1': 4px,
+  'sp-2': 8px,
+  'sp-3': 12px,
+  'sp-4': 16px,
+  'sp-5': 20px,
+  'sp-6': 24px,
+  'sp-8': 32px,
+  'sp-10': 40px,
+);
+
+$shadows: (
+  'sh-1': 0 1px 2px rgba(42, 53, 160, 0.08),
+  'sh-2': 0 8px 24px rgba(42, 53, 160, 0.14),
+  'glow': 0 6px 20px rgba(74, 99, 255, 0.35),
+);
+
+$font-sizes: (
+  'fs-micro': 11px,
+  'fs-xs': 12px,
+  'fs-sm': 13px,
+  'fs': 14px,
+  'fs-md': 15px,
+  'fs-lg': 17px,
+  'fs-h1': clamp(23px, 2.2vw, 30px),
+  'fs-h2': clamp(15px, 1.2vw, 18px),
+);
+
+// The layout breakpoints. Media queries cannot read a custom property, so these three
+// values are also written in tailwind.config.js (screens) and in _base.scss.
+$breakpoints: (
+  'sm': 760px,
+  'md': 900px,
+  'lg': 1080px,
+);
+
+:root {
+  @each $name, $value in $colors {
+    --#{$name}: #{$value};
+  }
+  @each $name, $value in $gradients {
+    --#{$name}: #{$value};
+  }
+  @each $name, $value in $radii {
+    --#{$name}: #{$value};
+  }
+  @each $name, $value in $spacing {
+    --#{$name}: #{$value};
+  }
+  @each $name, $value in $shadows {
+    --#{$name}: #{$value};
+  }
+  @each $name, $value in $font-sizes {
+    --#{$name}: #{$value};
+  }
+
+  --font-display: 'Bricolage Grotesque', Archivo, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: Archivo, 'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  // The caret a select draws in its right padding.
+  --select-caret: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236a73a8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+}
+
+// The navy sidebar and the mobile tab bar keep the same utilities and re-point the
+// palette instead: light ink on a dark surface.
+@mixin surface-dark {
+  --fg: #ffffff;
+  --fg-2: #d3d8f3;
+  --mut: #b9c2ff;
+  --mut-2: #8f9bdc;
+  --line: rgba(255, 255, 255, 0.16);
+  --line-2: rgba(255, 255, 255, 0.1);
+  --acc-2: #b9c2ff;
+  --acc-soft: rgba(255, 255, 255, 0.12);
+  --acc-line: rgba(185, 194, 255, 0.5);
+  --panel: rgba(255, 255, 255, 0.08);
+  --panel-2: rgba(255, 255, 255, 0.14);
+}
+
+.surface-dark {
+  @include surface-dark;
+}

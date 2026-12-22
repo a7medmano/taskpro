@@ -2,50 +2,51 @@ import { Component, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Store, initials } from '../store';
 import { Icon } from '../ui/icon';
+import { ui } from '../ui/classes';
 
 @Component({
   selector: 'app-projects',
   imports: [RouterLink, Icon],
   template: `
-  <div class="page-head">
-    <p class="eyebrow">Work</p>
-    <h1>Projects</h1>
-    <p class="sub">Every board in the workspace. Each one owns a slice of the board, and the progress below is counted from its tasks.</p>
+  <div [class]="ui.pageHead">
+    <p [class]="ui.eyebrow">Work</p>
+    <h1 [class]="ui.pageTitle">Projects</h1>
+    <p [class]="ui.pageSub">Every board in the workspace. Each one owns a slice of the board, and the progress below is counted from its tasks.</p>
   </div>
 
-  @if (s.loading()) { <div class="spinner"></div> }
-  @else if (s.error()) { <div class="err"><app-icon name="alert" [size]="18" /> {{ s.error() }}</div> }
+  @if (s.loading()) { <div [class]="ui.spinner"></div> }
+  @else if (s.error()) { <div [class]="ui.err"><app-icon name="alert" [size]="18" /> {{ s.error() }}</div> }
   @else {
-    <div class="g">
+    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-[14px] lg:grid-cols-3 lg:gap-4">
       @for (p of items(); track p.id) {
-        <article class="card proj">
-          <div class="ph">
-            <span class="num">P{{ pad(p.id) }}</span>
-            <span class="pill count">{{ p.pct }}% done</span>
+        <article [class]="ui.card + ' flex flex-col gap-3 transition-[border-color,transform,box-shadow] duration-[250ms] ease-brand hover:-translate-y-[3px] hover:border-[rgba(74,99,255,.45)] hover:shadow-2'">
+          <div class="flex items-center justify-between gap-[10px]">
+            <span class="flex-none rounded-full border border-acc-line bg-acc-soft px-[9px] py-[3px] font-display text-xs font-extrabold tracking-[.1em] text-acc-2">P{{ pad(p.id) }}</span>
+            <span [class]="ui.pill + ' ' + ui.pillCount">{{ p.pct }}% done</span>
           </div>
 
-          <h2>{{ p.name }}</h2>
-          <p class="brief">{{ p.brief }}</p>
+          <h2 class="mb-3 text-md leading-[1.25]">{{ p.name }}</h2>
+          <p class="m-0 text-xs leading-[1.55] text-mut">{{ p.brief }}</p>
 
-          <div class="bar" role="img" [attr.aria-label]="p.done + ' of ' + p.total + ' tasks done'">
-            <i [style.width.%]="p.pct"></i>
+          <div class="mt-[2px] h-[6px] overflow-hidden rounded-full bg-[rgba(28,36,96,.07)]" role="img" [attr.aria-label]="p.done + ' of ' + p.total + ' tasks done'">
+            <i class="block h-full rounded-full bg-grad shadow-[0_0_12px_rgba(74,99,255,.6)] transition-[width] duration-[400ms] ease-brand" [style.width.%]="p.pct"></i>
           </div>
-          <div class="meta">
+          <div class="flex items-center justify-between gap-2 text-xs text-mut">
             <span>{{ p.done }} of {{ p.total }} tasks done</span>
-            <ul class="split">
-              <li><i style="background:var(--todo)"></i>{{ p.todo }}</li>
-              <li><i style="background:var(--prog)"></i>{{ p.prog }}</li>
-              <li><i style="background:var(--done)"></i>{{ p.done }}</li>
+            <ul class="m-0 flex list-none gap-[10px] p-0">
+              <li class="inline-flex items-center gap-[5px] tabular-nums"><i class="h-[6px] w-[6px] flex-none rounded-full bg-todo"></i>{{ p.todo }}</li>
+              <li class="inline-flex items-center gap-[5px] tabular-nums"><i class="h-[6px] w-[6px] flex-none rounded-full bg-prog"></i>{{ p.prog }}</li>
+              <li class="inline-flex items-center gap-[5px] tabular-nums"><i class="h-[6px] w-[6px] flex-none rounded-full bg-done"></i>{{ p.done }}</li>
             </ul>
           </div>
 
-          <div class="foot">
-            <a class="link open" [routerLink]="['/tasks']" [queryParams]="{ project: p.id }">
+          <div class="mt-auto flex items-center justify-between gap-[10px]">
+            <a [class]="ui.link + ' inline-flex items-center gap-[6px] text-xs'" [routerLink]="['/tasks']" [queryParams]="{ project: p.id }">
               Open board <app-icon name="arrow-right" [size]="14" />
             </a>
             @if (s.user(p.lead); as u) {
-              <span class="lead" [title]="u.name + ' · ' + u.role">
-                <span class="av xs" [style.--h]="u.hue">{{ initials(u.name) }}</span>{{ u.name.split(' ')[0] }}
+              <span class="inline-flex min-w-0 items-center gap-[6px] text-xs text-mut" [title]="u.name + ' · ' + u.role">
+                <span [class]="ui.avXs" [style.--h]="u.hue">{{ initials(u.name) }}</span>{{ u.name.split(' ')[0] }}
               </span>
             }
           </div>
@@ -53,37 +54,13 @@ import { Icon } from '../ui/icon';
       }
     </div>
 
-    <p class="legend">
-      Names and briefs come from the API's boards table. Each board counts the tasks whose boardId points at it, so the progress is real.
+    <p [class]="ui.legend">
+      Names and briefs come from the workspace's boards. Each board counts the tasks whose board id points at it, so the progress is real.
     </p>
-  }`,
-  styles: `
-  .g{display:grid;grid-template-columns:1fr;gap:12px}
-  .proj{display:flex;flex-direction:column;gap:12px;transition:border-color .25s,transform .25s var(--ease),box-shadow .25s}
-  .proj:hover{border-color:rgba(74,99,255,.45);transform:translateY(-3px);box-shadow:var(--sh-2)}
-  .ph{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .num{
-    font-family:var(--font-display);font-size:var(--fs-xs);font-weight:800;letter-spacing:.1em;
-    color:var(--acc-2);background:var(--acc-soft);border:1px solid var(--acc-line);
-    padding:3px 9px;border-radius:var(--r-full);flex:none;
-  }
-  h2{font-size:var(--fs-md);line-height:1.25}
-  .brief{color:var(--mut);font-size:var(--fs-xs);line-height:1.55;margin:0}
-  .bar{height:6px;background:rgba(28,36,96,.07);border-radius:var(--r-full);overflow:hidden;margin-top:2px}
-  .bar i{display:block;height:100%;border-radius:var(--r-full);background:var(--grad);box-shadow:0 0 12px rgba(74,99,255,.6);transition:width .4s var(--ease)}
-  .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--fs-xs);color:var(--mut)}
-  .split{display:flex;gap:10px;margin:0;padding:0;list-style:none}
-  .split li{display:inline-flex;align-items:center;gap:5px;font-variant-numeric:tabular-nums}
-  .split i{width:6px;height:6px;border-radius:50%;flex:none}
-  .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto}
-  .open{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs)}
-  .lead{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);color:var(--mut);min-width:0}
-  .legend{margin:18px 0 0;font-size:var(--fs-xs);color:var(--mut);border-top:1px solid var(--line-2);padding-top:12px;line-height:1.6}
-  @media (min-width:760px){.g{grid-template-columns:repeat(2,1fr);gap:14px}}
-  @media (min-width:1080px){.g{grid-template-columns:repeat(3,1fr);gap:16px}}`
+  }`
 })
 export class Projects {
-  s = inject(Store); initials = initials;
+  s = inject(Store); initials = initials; ui = ui;
   pad = (n: number) => String(n).padStart(2, '0');
   /** The person with the most tasks in the project, tie-broken by team order. */
   private busiest(ts: { userId: number }[]) {
