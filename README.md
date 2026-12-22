@@ -2,6 +2,14 @@
 
 A project board built in Angular, backed by an ASP.NET Core API and Postgres. The board view, task detail page, projects, team and calendar screens all read and write through that API.
 
+## Live
+
+App: https://taskpro-rt3h.onrender.com
+
+API docs: https://taskpro-rt3h.onrender.com/swagger
+
+It runs on a free Render instance, so the first request after a quiet spell takes about 50 seconds while it wakes up. Its Postgres database is a free Render database, shared with another project, and TaskPro keeps all of its tables in its own `taskpro` schema.
+
 <p>
   <img src="docs/screenshots/desktop.webp" alt="taskpro on desktop" width="68%" />
   <img src="docs/screenshots/mobile.webp" alt="taskpro on a phone" width="22%" />
@@ -126,9 +134,9 @@ Output: `dist/taskpro/browser`. The app uses hash routing (`/#/tasks`), so it ne
 
 ## Deploy
 
-Not deployed yet. Two things are needed: a push to the repository (the agent that built this had no GitHub credentials) and a hosting account.
+Deployed on Render as the web service `taskpro` (Oregon, free plan), built from `Dockerfile` on push to `main`. The database is the workspace's existing free Postgres instance; the API creates and uses the `taskpro` schema, and its `search_path` is pinned to that schema so nothing it does can touch the `public` tables another project keeps there.
 
-The repository carries the pieces for it. The Dockerfile has not been built in the environment that wrote this, because there is no Docker there; the commands inside it are the same ones that were run by hand locally.
+The repository carries the pieces for a fresh deploy too. The Dockerfile has not been built in the environment that wrote this, because there is no Docker there; the commands inside it are the same ones that were run by hand locally.
 
 - `Dockerfile` builds the Angular app, publishes the API and serves both from one image
 - `render.yaml` describes the Render web service; it asks for `DATABASE_URL` when you create it
