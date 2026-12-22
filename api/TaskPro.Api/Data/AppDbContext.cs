@@ -12,8 +12,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Label> Labels => Set<Label>();
     public DbSet<TaskLabel> TaskLabels => Set<TaskLabel>();
 
+    /// <summary>Everything this app owns lives in its own schema, so it can share a database safely.</summary>
+    public const string Schema = "taskpro";
+
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.HasDefaultSchema(Schema);
         b.Entity<Member>(e =>
         {
             e.Property(x => x.Name).IsRequired().HasMaxLength(80);

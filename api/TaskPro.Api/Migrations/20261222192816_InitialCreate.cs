@@ -7,13 +7,17 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace TaskPro.Api.Migrations;
 
 /// <inheritdoc />
-public partial class _20261222191526_InitialCreate : Migration
+public partial class _20261222192816_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
+        migrationBuilder.EnsureSchema(
+            name: "taskpro");
+
         migrationBuilder.CreateTable(
             name: "Boards",
+            schema: "taskpro",
             columns: table => new
             {
                 Id = table.Column<int>(type: "integer", nullable: false)
@@ -29,6 +33,7 @@ public partial class _20261222191526_InitialCreate : Migration
 
         migrationBuilder.CreateTable(
             name: "Labels",
+            schema: "taskpro",
             columns: table => new
             {
                 Id = table.Column<int>(type: "integer", nullable: false)
@@ -43,6 +48,7 @@ public partial class _20261222191526_InitialCreate : Migration
 
         migrationBuilder.CreateTable(
             name: "Members",
+            schema: "taskpro",
             columns: table => new
             {
                 Id = table.Column<int>(type: "integer", nullable: false)
@@ -58,6 +64,7 @@ public partial class _20261222191526_InitialCreate : Migration
 
         migrationBuilder.CreateTable(
             name: "Columns",
+            schema: "taskpro",
             columns: table => new
             {
                 Id = table.Column<int>(type: "integer", nullable: false)
@@ -74,6 +81,7 @@ public partial class _20261222191526_InitialCreate : Migration
                 table.ForeignKey(
                     name: "FK_Columns_Boards_BoardId",
                     column: x => x.BoardId,
+                    principalSchema: "taskpro",
                     principalTable: "Boards",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
@@ -81,6 +89,7 @@ public partial class _20261222191526_InitialCreate : Migration
 
         migrationBuilder.CreateTable(
             name: "Tasks",
+            schema: "taskpro",
             columns: table => new
             {
                 Id = table.Column<int>(type: "integer", nullable: false)
@@ -101,18 +110,21 @@ public partial class _20261222191526_InitialCreate : Migration
                 table.ForeignKey(
                     name: "FK_Tasks_Boards_BoardId",
                     column: x => x.BoardId,
+                    principalSchema: "taskpro",
                     principalTable: "Boards",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
                     name: "FK_Tasks_Columns_ColumnId",
                     column: x => x.ColumnId,
+                    principalSchema: "taskpro",
                     principalTable: "Columns",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
                     name: "FK_Tasks_Members_AssigneeId",
                     column: x => x.AssigneeId,
+                    principalSchema: "taskpro",
                     principalTable: "Members",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.SetNull);
@@ -120,6 +132,7 @@ public partial class _20261222191526_InitialCreate : Migration
 
         migrationBuilder.CreateTable(
             name: "TaskLabels",
+            schema: "taskpro",
             columns: table => new
             {
                 TaskId = table.Column<int>(type: "integer", nullable: false),
@@ -131,12 +144,14 @@ public partial class _20261222191526_InitialCreate : Migration
                 table.ForeignKey(
                     name: "FK_TaskLabels_Labels_LabelId",
                     column: x => x.LabelId,
+                    principalSchema: "taskpro",
                     principalTable: "Labels",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
                 table.ForeignKey(
                     name: "FK_TaskLabels_Tasks_TaskId",
                     column: x => x.TaskId,
+                    principalSchema: "taskpro",
                     principalTable: "Tasks",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Cascade);
@@ -144,33 +159,39 @@ public partial class _20261222191526_InitialCreate : Migration
 
         migrationBuilder.CreateIndex(
             name: "IX_Columns_BoardId_Slug",
+            schema: "taskpro",
             table: "Columns",
             columns: new[] { "BoardId", "Slug" },
             unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_Labels_Name",
+            schema: "taskpro",
             table: "Labels",
             column: "Name",
             unique: true);
 
         migrationBuilder.CreateIndex(
             name: "IX_TaskLabels_LabelId",
+            schema: "taskpro",
             table: "TaskLabels",
             column: "LabelId");
 
         migrationBuilder.CreateIndex(
             name: "IX_Tasks_AssigneeId",
+            schema: "taskpro",
             table: "Tasks",
             column: "AssigneeId");
 
         migrationBuilder.CreateIndex(
             name: "IX_Tasks_BoardId",
+            schema: "taskpro",
             table: "Tasks",
             column: "BoardId");
 
         migrationBuilder.CreateIndex(
             name: "IX_Tasks_ColumnId_Position",
+            schema: "taskpro",
             table: "Tasks",
             columns: new[] { "ColumnId", "Position" });
     }
@@ -179,21 +200,27 @@ public partial class _20261222191526_InitialCreate : Migration
     protected override void Down(MigrationBuilder migrationBuilder)
     {
         migrationBuilder.DropTable(
-            name: "TaskLabels");
+            name: "TaskLabels",
+            schema: "taskpro");
 
         migrationBuilder.DropTable(
-            name: "Labels");
+            name: "Labels",
+            schema: "taskpro");
 
         migrationBuilder.DropTable(
-            name: "Tasks");
+            name: "Tasks",
+            schema: "taskpro");
 
         migrationBuilder.DropTable(
-            name: "Columns");
+            name: "Columns",
+            schema: "taskpro");
 
         migrationBuilder.DropTable(
-            name: "Members");
+            name: "Members",
+            schema: "taskpro");
 
         migrationBuilder.DropTable(
-            name: "Boards");
+            name: "Boards",
+            schema: "taskpro");
     }
 }

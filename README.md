@@ -131,7 +131,9 @@ Not deployed yet. Two things are needed: a push to the repository (the agent tha
 The repository carries the pieces for it. The Dockerfile has not been built in the environment that wrote this, because there is no Docker there; the commands inside it are the same ones that were run by hand locally.
 
 - `Dockerfile` builds the Angular app, publishes the API and serves both from one image
-- `render.yaml` describes a Render web service plus a Postgres instance, wiring `DATABASE_URL` into the app
+- `render.yaml` describes the Render web service; it asks for `DATABASE_URL` when you create it
+
+The API keeps every table in a `taskpro` schema, so it can share a Postgres instance with another project instead of needing its own. A free Render workspace allows one free Postgres database, and a free database expires 30 days after it is created.
 
 ```bash
 docker build -t taskpro .

@@ -13,6 +13,7 @@ public static class DbBootstrap
         if (config.GetValue("Database:MigrateOnStartup", true))
         {
             logger.LogInformation("Applying database migrations");
+            await db.Database.ExecuteSqlRawAsync($"CREATE SCHEMA IF NOT EXISTS \"{AppDbContext.Schema}\"", ct);
             await db.Database.MigrateAsync(ct);
         }
 

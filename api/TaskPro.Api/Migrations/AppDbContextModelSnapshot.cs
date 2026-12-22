@@ -16,12 +16,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261222191526_InitialCreate";
+    public override string LastMigrationId => "20261222192816_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
+            .HasDefaultSchema("taskpro")
             .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
@@ -50,7 +51,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("Boards");
+                b.ToTable("Boards", "taskpro");
             });
 
         modelBuilder.Entity("TaskPro.Api.Models.BoardColumn", b =>
@@ -87,7 +88,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("BoardId", "Slug")
                     .IsUnique();
 
-                b.ToTable("Columns");
+                b.ToTable("Columns", "taskpro");
             });
 
         modelBuilder.Entity("TaskPro.Api.Models.Label", b =>
@@ -113,7 +114,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("Name")
                     .IsUnique();
 
-                b.ToTable("Labels");
+                b.ToTable("Labels", "taskpro");
             });
 
         modelBuilder.Entity("TaskPro.Api.Models.Member", b =>
@@ -139,7 +140,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.ToTable("Members");
+                b.ToTable("Members", "taskpro");
             });
 
         modelBuilder.Entity("TaskPro.Api.Models.TaskItem", b =>
@@ -190,7 +191,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("ColumnId", "Position");
 
-                b.ToTable("Tasks");
+                b.ToTable("Tasks", "taskpro");
             });
 
         modelBuilder.Entity("TaskPro.Api.Models.TaskLabel", b =>
@@ -205,7 +206,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("LabelId");
 
-                b.ToTable("TaskLabels");
+                b.ToTable("TaskLabels", "taskpro");
             });
 
         modelBuilder.Entity("TaskPro.Api.Models.BoardColumn", b =>

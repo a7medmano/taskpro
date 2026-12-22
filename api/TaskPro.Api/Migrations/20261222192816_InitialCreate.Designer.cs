@@ -12,14 +12,15 @@ using TaskPro.Api.Data;
 namespace TaskPro.Api.Migrations;
 
 [DbContext(typeof(AppDbContext))]
-[Migration("20261222191526_InitialCreate")]
-partial class _20261222191526_InitialCreate
+[Migration("20261222192816_InitialCreate")]
+partial class _20261222192816_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
+            .HasDefaultSchema("taskpro")
             .HasAnnotation("ProductVersion", "11.0.1")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
@@ -48,7 +49,7 @@ partial class _20261222191526_InitialCreate
 
                 b.HasKey("Id");
 
-                b.ToTable("Boards");
+                b.ToTable("Boards", "taskpro");
             });
 
         modelBuilder.Entity("TaskPro.Api.Models.BoardColumn", b =>
@@ -85,7 +86,7 @@ partial class _20261222191526_InitialCreate
                 b.HasIndex("BoardId", "Slug")
                     .IsUnique();
 
-                b.ToTable("Columns");
+                b.ToTable("Columns", "taskpro");
             });
 
         modelBuilder.Entity("TaskPro.Api.Models.Label", b =>
@@ -111,7 +112,7 @@ partial class _20261222191526_InitialCreate
                 b.HasIndex("Name")
                     .IsUnique();
 
-                b.ToTable("Labels");
+                b.ToTable("Labels", "taskpro");
             });
 
         modelBuilder.Entity("TaskPro.Api.Models.Member", b =>
@@ -137,7 +138,7 @@ partial class _20261222191526_InitialCreate
 
                 b.HasKey("Id");
 
-                b.ToTable("Members");
+                b.ToTable("Members", "taskpro");
             });
 
         modelBuilder.Entity("TaskPro.Api.Models.TaskItem", b =>
@@ -188,7 +189,7 @@ partial class _20261222191526_InitialCreate
 
                 b.HasIndex("ColumnId", "Position");
 
-                b.ToTable("Tasks");
+                b.ToTable("Tasks", "taskpro");
             });
 
         modelBuilder.Entity("TaskPro.Api.Models.TaskLabel", b =>
@@ -203,7 +204,7 @@ partial class _20261222191526_InitialCreate
 
                 b.HasIndex("LabelId");
 
-                b.ToTable("TaskLabels");
+                b.ToTable("TaskLabels", "taskpro");
             });
 
         modelBuilder.Entity("TaskPro.Api.Models.BoardColumn", b =>
