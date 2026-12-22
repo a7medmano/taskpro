@@ -4,7 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { map } from 'rxjs';
 import { Store, COLS, initials, hue } from '../store';
-import { PROJECTS, commentsFor } from '../demo';
+import { commentsFor } from '../demo';
 import { Icon } from '../ui/icon';
 
 @Component({
@@ -18,7 +18,7 @@ import { Icon } from '../ui/icon';
     <div class="card missing">
       <app-icon name="alert" [size]="20" />
       <h2>This task is not on the board</h2>
-      <p class="muted">It may have been deleted in this browser.</p>
+      <p class="muted">It may have been deleted, or the link is out of date.</p>
       <a class="btn btn-ghost btn-sm" routerLink="/tasks">Go to the board</a>
     </div>
   } @else {
@@ -56,19 +56,19 @@ import { Icon } from '../ui/icon';
           <a class="pill tag proj-chip" [routerLink]="['/tasks']" [queryParams]="{ project: project().id }">
             {{ project().name }}
           </a>
-          <span class="pill tag der" title="Tag is derived from the task id">{{ task()!.tag }} · derived</span>
-          <span class="pill der" [class]="'pill der ' + task()!.priority" title="Priority is derived from the task id">{{ task()!.priority }} priority · derived</span>
+          <span class="pill tag" title="Label stored on the task">{{ task()!.tag }}</span>
+          <span class="pill der" [class]="'pill der ' + task()!.priority" title="Priority stored on the task">{{ task()!.priority }} priority</span>
           @if (s.user(task()!.userId); as u) {
             <span class="who"><span class="av xs" [style.--h]="u.hue">{{ initials(u.name) }}</span>{{ u.name }}</span>
           }
         </div>
-        <p class="note">Priority and tag start as values TaskPro derives from the task id. Anything you change here is kept in this browser.</p>
+        <p class="note">The label and the priority are columns on the task in the API. Changes here are saved straight away.</p>
 
         <hr class="hr" />
 
         <h2>Project brief</h2>
         <p class="brief">{{ project().brief }}</p>
-        <p class="note">Project brief from the TaskPro demo set. The API has no description field for a record.</p>
+        <p class="note">The brief is stored on the board in the API.</p>
 
         <hr class="hr" />
 
@@ -146,8 +146,11 @@ export class Detail {
   s = inject(Store); r = inject(Router); cols = COLS; initials = initials; hue = hue;
   id = toSignal(inject(ActivatedRoute).paramMap.pipe(map(p => +(p.get('id') || 0))), { initialValue: 0 });
   task = computed(() => this.s.tasks().find(t => t.id === this.id()));
-  project = computed(() => PROJECTS.find(p => p.id === (this.task()?.projectId ?? 1)) ?? PROJECTS[0]);
-  comments = computed(() => commentsFor(this.id()));
+  project = computed(() => this.s.proj(this.task()?.projectId ?? 1) ?? { id: 0, name: 'No board', brief: '', position: 0, taskCount: 0 });
+  comments = computed(() => commentsFor(this.id()).map(c => ({
+    ...c,
+    by: this.s.user(c.byId) ?? { id: c.byId, name: 'Teammate', role: 'Team member', hue: 250 }
+  })));
   confirm = signal(false);
   del() { this.s.remove(this.id()); this.r.navigateByUrl('/tasks'); }
   grow(e: Event) {

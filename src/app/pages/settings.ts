@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Store, initials } from '../store';
 import { Icon } from '../ui/icon';
 
@@ -9,7 +9,7 @@ import { Icon } from '../ui/icon';
   <div class="page-head">
     <p class="eyebrow">Account</p>
     <h1>Settings</h1>
-    <p class="sub">A demo workspace, so there is no sign-in. Everything you change on a task lives in this browser.</p>
+    <p class="sub">A sample workspace, so there is no sign-in. Every change you make on a task is saved to the API.</p>
   </div>
 
   <div class="g">
@@ -23,46 +23,40 @@ import { Icon } from '../ui/icon';
             <span class="role">{{ u.role }}</span>
           </div>
         </div>
-        <p class="note">First person on the demo team. The name and role are part of the TaskPro demo set, not an account you can change.</p>
+        <p class="note">The first member the API returns. There is no sign-in yet, so this is not an account you can change.</p>
       }
     </section>
 
     <section class="card">
       <h2>Your changes</h2>
-      <p class="body">JSONPlaceholder accepts create, update and delete requests but does not store them. TaskPro keeps what you change, including the order of cards, in this browser's IndexedDB, on top of the records it loads.</p>
+      <p class="body">Moves, reorders, edits, new tasks and deletes go straight to the TaskPro API and are stored in its Postgres database. The browser keeps no copy: a reload shows what the server has.</p>
       <div class="nums">
         <div><b>{{ s.tasks().length }}</b><span class="eyebrow">Tasks on the board</span></div>
-        <div><b>{{ local() }}</b><span class="eyebrow">Added here</span></div>
+        <div><b>{{ s.boards().length }}</b><span class="eyebrow">Boards</span></div>
       </div>
       <div class="act">
         <button class="btn btn-ghost btn-sm" (click)="exportJson()"><app-icon name="download" [size]="15" /> Download JSON</button>
-        @if (!confirm()) {
-          <button class="btn btn-danger btn-sm" (click)="confirm.set(true)">Reset changes</button>
-        } @else {
-          <button class="btn btn-danger btn-sm" (click)="reset()">Yes, reset and reload</button>
-          <button class="btn btn-quiet btn-sm" (click)="confirm.set(false)">Cancel</button>
-        }
+        <button class="btn btn-quiet btn-sm" (click)="s.fetch()">Reload from the API</button>
       </div>
       <div class="live-row">
         <div>
           <b>Live updates <span class="pill der">simulated</span></b>
-          <p class="note">Status: {{ liveText() }}. A made-up teammate moves a card every 20 to 30 seconds. Nothing is sent anywhere.</p>
+          <p class="note">Status: {{ liveText() }}. A made-up teammate moves a card every 20 to 30 seconds, and the move is saved to the API like any other.</p>
         </div>
         <button class="btn btn-quiet btn-sm" (click)="s.setLive(!s.liveOn())" [attr.aria-pressed]="s.liveOn()">{{ s.liveOn() ? 'Turn off' : 'Turn on' }}</button>
       </div>
-      @if (confirm()) { <p class="note warn">This clears every move, edit and task you added in this browser.</p> }
     </section>
 
     <section class="card">
       <h2>What comes from where</h2>
       <dl class="src">
-        <div><dt>From the API</dt><dd>{{ s.apiTotal() }} records from /todos, and whether each one is completed.</dd></div>
-        <div><dt>Demo set</dt><dd>Task titles, the six people, the eight projects and their briefs, and the comments. Written for TaskPro and mapped to records by id.</dd></div>
-        <div><dt>Derived</dt><dd>Priority, tag, the To Do / In Progress split, project membership and calendar due dates, all computed from the record id.</dd></div>
-        <div><dt>Simulated</dt><dd>Live updates. There is no server: a timer in the browser plays the part of teammates moving tasks over a socket. Moves you make show up in your other open tabs for real.</dd></div>
-        <div><dt>Stored here</dt><dd>Moves, card order, edits, deletions and new tasks, in IndexedDB only.</dd></div>
+        <div><dt>From the API</dt><dd>{{ s.apiTotal() }} tasks, {{ s.boards().length }} boards with their columns, {{ s.users().length }} people and the labels, from the TaskPro API.</dd></div>
+        <div><dt>Stored</dt><dd>Moves, card order, edits, new tasks and deletes, in the API's Postgres database.</dd></div>
+        <div><dt>Seeded</dt><dd>The boards, people and tasks were seeded into that database for this demo. The comments on a task are written sample content.</dd></div>
+        <div><dt>Derived</dt><dd>Calendar dates, which the API does not store yet.</dd></div>
+        <div><dt>Simulated</dt><dd>Live updates. A timer in the browser plays the part of a teammate moving cards; the moves it makes are saved like yours. Moves you make show up in your other open tabs for real.</dd></div>
       </dl>
-      <p class="note">Data source: <a class="link" href="https://jsonplaceholder.typicode.com" target="_blank" rel="noopener noreferrer">jsonplaceholder.typicode.com</a></p>
+      <p class="note">Data source: <a class="link" href="/swagger" target="_blank" rel="noopener noreferrer">the TaskPro API (Swagger)</a></p>
     </section>
   </div>`,
   styles: `
@@ -90,10 +84,8 @@ import { Icon } from '../ui/icon';
   @media (min-width:1080px){.g{grid-template-columns:repeat(3,1fr)}section:last-child{grid-column:auto}}`
 })
 export class Settings {
-  s = inject(Store); initials = initials; confirm = signal(false);
+  s = inject(Store); initials = initials;
   liveText() { return ({ off: 'off', connecting: 'connecting', open: 'connected', reconnecting: 'reconnecting' } as const)[this.s.liveStatus()]; }
-  local() { return this.s.tasks().filter(t => t.local).length; }
-  async reset() { await this.s.clearSaved(); location.reload(); }
   exportJson() {
     const blob = new Blob([this.s.snapshot()], { type: 'application/json' });
     const url = URL.createObjectURL(blob);

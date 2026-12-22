@@ -1,16 +1,6 @@
 # TaskPro
 
-Built: 2026
-
-A project board built in Angular. It shows task records from the public JSONPlaceholder API as a kanban board (To Do, In Progress, Done), with a task detail page, projects, team and calendar views. It is a portfolio demo, not a production product.
-
-## Live URL
-
-https://taskpro-ng.vercel.app/
-
-## Screenshots
-
-Live demo: https://taskpro-ng.vercel.app/
+A project board built in Angular, backed by an ASP.NET Core API and Postgres. The board view, task detail page, projects, team and calendar screens all read and write through that API.
 
 <p>
   <img src="docs/screenshots/desktop.webp" alt="taskpro on desktop" width="68%" />
@@ -19,33 +9,102 @@ Live demo: https://taskpro-ng.vercel.app/
 
 ## Stack
 
-- Angular 22.3 (standalone components, signals, lazy routes), `@angular/build` application builder
-- Angular CDK Drag and Drop for the board
-- Signals for state, RxJS 7.8 for loading, debounced search, retry with backoff and queued writes
-- IndexedDB for local persistence (small wrapper in `src/app/idb.ts`, no library)
-- A simulated WebSocket service for live updates (no server, see below)
-- Enter and leave animations with Angular's `animate.enter` and `animate.leave`
-- TypeScript 6.0, SCSS. Tests: Vitest through `ng test`
-- Node 20+ and npm 10 (built and tested on Node 22)
-- No UI library. Icons are inline SVG. Fonts (Bricolage Grotesque, Archivo) load from Google Fonts.
+**Frontend** (`/src`)
 
-## Technical highlights
+- Angular 22.3: standalone components, signals, lazy routes, `@angular/build`
+- `HttpClient` + RxJS for every call to the API: `forkJoin` to load the workspace, `switchMap` to cancel a stale load, `retry` with backoff, `debounceTime` for the search box, `catchError` for the error states
+- Angular CDK drag and drop for the board
+- SCSS, TypeScript 6.0. Tests: Vitest through `ng test`
+- No UI library. Icons are inline SVG. Fonts (Bricolage Grotesque, Archivo) load from Google Fonts
 
-- **Drag and drop (CDK):** cards move between columns and reorder inside a column. Touch devices keep the per-card move menu, and a card needs a short press before it drags so the page still scrolls.
-- **Signals:** the store holds tasks, filters and live status as signals, with `computed` for the filtered columns and `toSignal` for the debounced search.
-- **RxJS:** one pipeline loads `/todos` and the saved state together (`forkJoin`), cancels a stale load (`switchMap`), retries twice with exponential delay, queues API writes one at a time (`concatMap`), and batches saves (`debounceTime`).
-- **IndexedDB:** your moves, edits, deleted and new tasks, and card order survive a reload. Older `localStorage` data is imported once.
-- **Simulated WebSocket:** `src/app/live.ts` has a socket-shaped class (`onopen`, `onmessage`, `onclose`, `send`, `close`) and a service that reconnects with backoff. A timer plays teammates moving cards, and sometimes drops the connection. This is simulated and labelled so in the UI. Moves you make are also sent to your other open tabs through `BroadcastChannel`, which is real.
-- **Animations:** cards and popovers animate in and out, and a card flashes when a live event moves it. Reduced-motion is respected.
+**API** (`/api`)
 
-## Run locally
+- ASP.NET Core (net11.0) with controllers, EF Core 11 and Npgsql
+- Postgres, with EF Core migrations and a seeded sample workspace (8 boards, 24 columns, 86 tasks, 6 people, 6 labels)
+- Swagger UI at `/swagger`
+- RFC 9457 problem responses for every error
+
+## Run it locally
+
+You need Node 22+, the .NET 11 SDK and a Postgres database.
 
 ```bash
+# 1. database (any Postgres 14+ works; this is the local default)
+createdb taskpro
+
+# 2. API, on http://localhost:5080
+cd api/TaskPro.Api
+dotnet run
+# applies migrations and seeds the sample workspace on first start
+
+# 3. app, on http://localhost:4200
+cd ../..
 npm ci
 npm start
 ```
 
-Serves on http://localhost:4200.
+The dev server proxies `/api` and `/swagger` to `http://127.0.0.1:5080` (see `proxy.conf.json`), so the app talks to a relative `/api` path in development and in production alike.
+
+Connection string: `ConnectionStrings:Default` in `api/TaskPro.Api/appsettings.json`, or the `DATABASE_URL` environment variable (a `postgres://` URL, the form Render and most hosts hand out). `PORT` is honoured too, so the API runs unchanged on a PaaS.
+
+### Single process
+
+The API serves the built app from `wwwroot`, so one process can host both:
+
+```bash
+npm run build -- --base-href ./
+mkdir -p api/TaskPro.Api/wwwroot
+cp -r dist/taskpro/browser/. api/TaskPro.Api/wwwroot/
+cd api/TaskPro.Api && dotnet run
+# app and API both on http://localhost:5080
+```
+
+If you host the app somewhere else, set `window.__TASKPRO_API_BASE__` in `src/index.html` to the API's URL, for example `https://taskpro-api.onrender.com/api`.
+
+## API
+
+| Method | Route | What it does |
+| --- | --- | --- |
+| GET | `/api/boards` | Every board with its column and task counts |
+| GET | `/api/boards/{id}` | One board |
+| POST | `/api/boards` | Create a board, with To Do / In Progress / Done unless you pass column names |
+| PUT | `/api/boards/{id}` | Rename or re-describe a board |
+| DELETE | `/api/boards/{id}` | Delete a board, its columns and its tasks |
+| GET | `/api/boards/{id}/columns` | A board's columns in order |
+| POST | `/api/boards/{id}/columns` | Add a column |
+| GET | `/api/columns` | Every column in the workspace |
+| PUT | `/api/columns/{id}` | Rename a column, change its colour or position |
+| POST | `/api/columns/{id}/move` | Reorder a column inside its board |
+| DELETE | `/api/columns/{id}` | Delete a column and its tasks |
+| GET | `/api/tasks` | Tasks, filtered by `boardId`, `columnId`, `assigneeId`, `priority`, `label`, `q` |
+| GET | `/api/tasks/{id}` | One task |
+| POST | `/api/tasks` | Create a task |
+| PUT / PATCH | `/api/tasks/{id}` | Update a task (PATCH sends only what changes) |
+| POST | `/api/tasks/{id}/move` | Move a task to a column and a position |
+| DELETE | `/api/tasks/{id}` | Delete a task |
+| GET / POST | `/api/labels` | List or create labels |
+| PUT / DELETE | `/api/labels/{id}` | Update or delete a label |
+| GET | `/api/members` | The people tasks can be assigned to |
+| GET | `/health` | Status, database reachability and row counts |
+
+`api/TaskPro.Api/TaskPro.Api.http` has ready-made requests for all of it.
+
+### Data model
+
+`Member` and `Label` stand alone. A `Board` has `BoardColumn`s, and every `TaskItem` sits in one column of one board, with a position inside that column, an optional assignee, a priority and any number of labels through `TaskLabel`.
+
+The board view reads a task's status from its column's `slug` (`todo`, `progress`, `done`), so a board created through the API lines up with the three columns the UI draws.
+
+## How the app talks to the API
+
+`src/app/api.ts` is the only place that knows about HTTP: one method per endpoint, a 15 second timeout, and `describeError()` which turns a failed response into a line a person can read (the API's `detail` when it sends one).
+
+`src/app/store.ts` holds the state as signals and keeps the API the source of truth:
+
+- **Load:** `forkJoin` fetches members, boards, columns, labels and tasks together, retries twice with backoff, and cancels the previous load if you refresh again
+- **Writes:** a move, reorder, edit, create or delete updates the board immediately, sends the request, then re-reads the tasks so the order matches what the server stored. If the request fails, the previous list comes back and the reason shows in the toast
+- **Filters and search** stay local and instant (`computed` signals), with the search box debounced
+- **Drag and drop** sends the column and the position inside that column; the API renumbers the rest
 
 ## Tests
 
@@ -53,7 +112,9 @@ Serves on http://localhost:4200.
 npm test -- --watch=false
 ```
 
-14 unit tests (Vitest, jsdom): card ordering logic, the IndexedDB wrapper (fake-indexeddb), the simulated socket and reconnect backoff. The drag and drop, persistence and live flow was also checked end to end in headless Chrome with real mouse events.
+11 unit tests (Vitest, jsdom): card ordering helpers and the simulated live socket with its reconnect backoff.
+
+The full flow was also checked in headless Chrome against a running API: dragging a card to another column and confirming the new column in Postgres, creating a task from the form, changing its priority on the detail page, deleting it, and the board's error state when the API is unreachable (with "Try again" recovering).
 
 ## Build
 
@@ -61,52 +122,63 @@ npm test -- --watch=false
 npm run build -- --base-href ./
 ```
 
-Output: `dist/taskpro/browser` (index.html, hashed JS and CSS, favicon). The app uses hash routing (`/#/tasks`), so it needs no server rewrite rules. With `--base-href ./` it also works from a subpath.
+Output: `dist/taskpro/browser`. The app uses hash routing (`/#/tasks`), so it needs no rewrite rules.
 
 ## Deploy
 
-It is a static site. Upload the contents of `dist/taskpro/browser` to any static host so that `index.html` is at the served root.
+Not deployed yet. Two things are needed: a push to the repository (the agent that built this had no GitHub credentials) and a hosting account.
 
-On Vercel: framework preset "Other", build command `npm run build -- --base-href ./`, output directory `dist/taskpro/browser`. No environment variables or API keys are needed.
+The repository carries the pieces for it. The Dockerfile has not been built in the environment that wrote this, because there is no Docker there; the commands inside it are the same ones that were run by hand locally.
+
+- `Dockerfile` builds the Angular app, publishes the API and serves both from one image
+- `render.yaml` describes a Render web service plus a Postgres instance, wiring `DATABASE_URL` into the app
+
+```bash
+docker build -t taskpro .
+docker run -p 8080:8080 -e DATABASE_URL=postgres://user:pass@host:5432/taskpro taskpro
+```
+
+The API applies migrations and seeds the sample workspace on first start, so the first request after a deploy already has data.
 
 ## Folder structure
 
 ```
+api/
+  TaskPro.Api/
+    Controllers/      boards, columns, tasks, labels, members
+    Models/           entities
+    Contracts/        request and response types, problem helpers
+    Data/             DbContext, migrations, seeder, startup bootstrap
+    Program.cs        DI, CORS, Swagger, static files, /health
+    TaskPro.Api.http  sample requests
 src/
-  index.html          document shell, fonts, meta
-  styles.scss         design tokens, type scale, buttons, form fields
   app/
-    app.ts|html|scss  shell: sidebar, top bar, mobile tab bar, popovers
-    app.routes.ts     lazy routes
-    store.ts          data loading, filters, saving, live events
-    idb.ts            IndexedDB key-value wrapper
-    live.ts           simulated socket and live service
-    order.ts          pure card-ordering helpers
-    *.spec.ts         unit tests
-    demo.ts           demo content and the id-to-content mapping
+    api.ts            the only HTTP layer
+    store.ts          signals, loading, writes, error handling
     board.ts          kanban board, filters, new-task form
-    ui/icon.ts        inline SVG icons
+    live.ts           simulated teammate moves, mirrored to other tabs
+    order.ts          pure card-ordering helpers
     pages/            dashboard, tasks, detail, projects, team, calendar, settings
-public/               favicon
+    ui/icon.ts        inline SVG icons
+proxy.conf.json       dev server proxy to the API
+Dockerfile            Angular + API in one image
+render.yaml           Render blueprint (web service + Postgres)
 ```
 
-## What is real vs demo
-
-The app makes one network request: `GET https://jsonplaceholder.typicode.com/todos`. Everything else is sample content, generated values, or state that only exists in the browser.
+## What is real and what is sample
 
 | Part | Where it comes from |
 | --- | --- |
-| Real: 200 task records and each one's completed flag | The live API call. This is the only real data in the app. |
-| Sample: task titles, the 6 team members and their roles, the 8 projects and their briefs, task comments | Written for this demo in `src/app/demo.ts` and matched to records by id, because the API only returns Latin filler text. Names are fictional. |
-| Generated: priority, tag, the To Do / In Progress split, project membership, assignee, calendar due dates | Computed from the record id. Not API data. |
-| Simulated: live updates | A timer in the browser acts as teammates moving cards. No server, nothing is sent. Labelled "simulated" in the UI. |
-| Browser only: moves, card order, edits, deletions, new tasks | Stored in IndexedDB. The app also sends the write to the API, which accepts it and discards it. Nothing persists outside that browser. |
-
-The UI labels generated and sample values, and Settings has a "What comes from where" panel. Settings also exports local changes as JSON and resets them.
+| Real: boards, columns, tasks, people, labels | The Postgres database behind the API |
+| Real: moves, reorders, edits, new tasks, deletes | Written to the API and stored in Postgres |
+| Seeded: the eight boards, six people, 86 tasks and their labels | `api/TaskPro.Api/Data/DbSeeder.cs`, inserted on first start |
+| Sample: the comments on a task detail page | Written for the demo in `src/app/demo.ts`, and labelled as sample in the UI |
+| Derived: calendar dates | Computed in the browser from the task id, because the API stores no due dates yet |
+| Simulated: live updates | A timer in the browser plays a teammate moving cards. The moves it makes are saved like yours. Your own moves reach other open tabs through `BroadcastChannel`, which is real |
 
 ## Limits
 
-- No sign-in. The "signed in" user is the first demo team member.
-- No trend or history figures, since the API has no history.
-- No real-time server. Live updates are simulated in the browser.
-- Drag and drop works with mouse and touch (long press). The column menu on each card is the keyboard-friendly alternative.
+- No sign-in. The "signed in" user is the first member the API returns, and nothing is authorised per person
+- No due dates on the server, so the calendar derives them
+- Live updates are simulated in the browser, not pushed from the server
+- The board view draws three fixed columns (To Do, In Progress, Done). A board with other columns stores them, but the board view shows only tasks whose column slug is one of those three

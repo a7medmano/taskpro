@@ -10,7 +10,7 @@ import { Icon } from '../ui/icon';
   <div class="page-head">
     <p class="eyebrow">Schedule</p>
     <h1>Calendar</h1>
-    <p class="sub">The API has no dates, so TaskPro gives each open task a due date derived from its id, spread over the next 30 days. These dates are not server data.</p>
+    <p class="sub">The API does not store due dates yet, so TaskPro gives each task a date derived from its id, spread over the next 30 days. These dates are not server data.</p>
   </div>
 
   <div class="toolbar">
@@ -71,7 +71,7 @@ import { Icon } from '../ui/icon';
     </div>
 
     <p class="legend">
-      <b>From the API:</b> the tasks themselves. <b>Derived by TaskPro:</b> every date on this page, and the status colours.
+      <b>From the API:</b> the tasks and their columns. <b>Derived by TaskPro:</b> every date on this page.
     </p>
   }`,
   styles: `

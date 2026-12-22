@@ -1,0 +1,82 @@
+using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using TaskPro.Api.Data;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Render (and most PaaS hosts) set PORT and expect the app to listen on it.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(port)) builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(ResolveConnectionString(builder.Configuration)));
+
+builder.Services.AddProblemDetails();
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
+    options.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.Never;
+});
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+var origins = builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? ["http://localhost:4200"];
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
+    policy.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
+
+var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "TaskPro API v1");
+    options.DocumentTitle = "TaskPro API";
+});
+
+app.UseCors();
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+app.MapControllers();
+app.MapGet("/health", async (AppDbContext db, CancellationToken ct) =>
+{
+    var reachable = await db.Database.CanConnectAsync(ct);
+    return Results.Ok(new
+    {
+        status = reachable ? "ok" : "degraded",
+        database = reachable ? "up" : "down",
+        boards = reachable ? await db.Boards.CountAsync(ct) : 0,
+        tasks = reachable ? await db.Tasks.CountAsync(ct) : 0
+    });
+});
+
+await DbBootstrap.RunAsync(app.Services, app.Configuration, app.Logger);
+app.Run();
+
+static string ResolveConnectionString(IConfiguration config)
+{
+    // Render hands out a postgres:// URL; Npgsql wants key/value form.
+    var url = Environment.GetEnvironmentVariable("DATABASE_URL");
+    if (!string.IsNullOrWhiteSpace(url) && url.StartsWith("postgres", StringComparison.OrdinalIgnoreCase))
+    {
+        var uri = new Uri(url);
+        var userInfo = uri.UserInfo.Split(':', 2);
+        var builder = new NpgsqlConnectionStringBuilder
+        {
+            Host = uri.Host,
+            Port = uri.Port > 0 ? uri.Port : 5432,
+            Database = uri.AbsolutePath.TrimStart('/'),
+            Username = Uri.UnescapeDataString(userInfo[0]),
+            Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "",
+            SslMode = SslMode.Require
+        };
+        return builder.ConnectionString;
+    }
+
+    return config.GetConnectionString("Default")
+        ?? "Host=localhost;Port=5432;Database=taskpro;Username=postgres;Password=postgres";
+}

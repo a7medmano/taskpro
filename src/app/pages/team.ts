@@ -10,7 +10,7 @@ import { Icon } from '../ui/icon';
   <div class="page-head">
     <p class="eyebrow">People</p>
     <h1>Team</h1>
-    <p class="sub">The six people this demo workspace is staffed with, and what each of them is carrying on the board.</p>
+    <p class="sub">The people this workspace is staffed with, and what each of them is carrying on the board.</p>
   </div>
 
   @if (s.loading()) { <div class="spinner"></div> }
@@ -45,7 +45,7 @@ import { Icon } from '../ui/icon';
     </div>
 
     <p class="legend">
-      Names and roles are part of the TaskPro demo set. The API has no people of its own here, so each record is assigned to one of these six by id.
+      Names and roles come from the API's members table. The counts are computed from the tasks assigned to each person.
     </p>
   }`,
   styles: `

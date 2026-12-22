@@ -1,7 +1,6 @@
 import { Component, inject, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Store, initials } from '../store';
-import { PROJECTS } from '../demo';
 import { Icon } from '../ui/icon';
 
 @Component({
@@ -11,7 +10,7 @@ import { Icon } from '../ui/icon';
   <div class="page-head">
     <p class="eyebrow">Work</p>
     <h1>Projects</h1>
-    <p class="sub">Eight projects in this demo workspace. Each one owns a slice of the board, and the progress below is counted from those tasks.</p>
+    <p class="sub">Every board in the workspace. Each one owns a slice of the board, and the progress below is counted from its tasks.</p>
   </div>
 
   @if (s.loading()) { <div class="spinner"></div> }
@@ -55,7 +54,7 @@ import { Icon } from '../ui/icon';
     </div>
 
     <p class="legend">
-      Project names and briefs are part of the TaskPro demo set. Each project takes the tasks whose record id maps to it, so the counts are real; the API has no project field of its own.
+      Names and briefs come from the API's boards table. Each board counts the tasks whose boardId points at it, so the progress is real.
     </p>
   }`,
   styles: `
@@ -92,7 +91,7 @@ export class Projects {
     ts.forEach(t => n.set(t.userId, (n.get(t.userId) || 0) + 1));
     return [...n.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]?.[0] ?? 1;
   }
-  items = computed(() => PROJECTS.map(p => {
+  items = computed(() => this.s.boards().map(p => {
     const ts = this.s.tasks().filter(t => t.projectId === p.id);
     const done = ts.filter(t => t.status === 'done').length;
     const prog = ts.filter(t => t.status === 'progress').length;

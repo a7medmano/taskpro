@@ -10,24 +10,24 @@ import { Icon } from '../ui/icon';
   <div class="page-head">
     <p class="eyebrow">Workspace</p>
     <h1>Dashboard</h1>
-    <p class="sub">Every task in this demo workspace, sorted into columns. Drag a card, or use the menu on the card.</p>
+    <p class="sub">Every task in the workspace, sorted into columns. Drag a card, or use the menu on the card.</p>
   </div>
 
   <div class="stats">
     <div class="stat">
       <div class="ic"><app-icon name="board" [size]="18" /></div>
       <div class="txt"><b>{{ s.loading() ? '—' : total() }}</b><span class="eyebrow">Tasks loaded</span>
-        <small>from /todos · {{ s.apiTotal() }} records</small></div>
+        <small>from /api/tasks · {{ s.apiTotal() }} records</small></div>
     </div>
     <div class="stat">
       <div class="ic prog"><app-icon name="clock" [size]="18" /></div>
       <div class="txt"><b>{{ s.loading() ? '—' : s.count('progress') }}</b><span class="eyebrow">In progress</span>
-        <small>{{ pct('progress') }}% of loaded tasks · split derived</small></div>
+        <small>{{ pct('progress') }}% of loaded tasks · from the API</small></div>
     </div>
     <div class="stat">
       <div class="ic done"><app-icon name="check-circle" [size]="18" /></div>
       <div class="txt"><b>{{ s.loading() ? '—' : s.count('done') }}</b><span class="eyebrow">Completed</span>
-        <small>{{ pct('done') }}% · completed in the API</small></div>
+        <small>{{ pct('done') }}% · the Done column in the API</small></div>
     </div>
   </div>
 

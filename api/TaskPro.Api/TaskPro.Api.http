@@ -1,0 +1,38 @@
+@host = http://localhost:5080
+
+### Health
+GET {{host}}/health
+
+### Boards
+GET {{host}}/api/boards
+
+### Columns of board 1
+GET {{host}}/api/boards/1/columns
+
+### Tasks on board 1
+GET {{host}}/api/tasks?boardId=1
+
+### Search
+GET {{host}}/api/tasks?q=index&priority=High
+
+### Create a task in the "To Do" column of board 1 (column ids come from /api/boards/1/columns)
+POST {{host}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Try the new endpoint",
+  "boardId": 1,
+  "columnId": 1,
+  "assigneeId": 2,
+  "priority": "High",
+  "labelIds": [3]
+}
+
+### Move task 1 to the "Done" column of its board
+POST {{host}}/api/tasks/1/move
+Content-Type: application/json
+
+{
+  "columnId": 3,
+  "position": 0
+}

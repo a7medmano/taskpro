@@ -25,7 +25,7 @@
 
     <div class="side-note">
       <app-icon name="info" [size]="14" />
-      <p>Demo workspace. Task titles and people are sample data; changes stay in this browser.</p>
+      <p>Sample workspace. The board is served by the TaskPro API and saved in its database.</p>
     </div>
 
     @if (s.me(); as me) {
@@ -55,10 +55,10 @@
       <div class="actions">
         <button class="livechip" [class.on]="s.liveStatus() === 'open'" (click)="s.setLive(!s.liveOn())"
           [attr.aria-pressed]="s.liveOn()" [attr.aria-label]="'Live updates (simulated), ' + s.liveStatus() + '. Press to turn ' + (s.liveOn() ? 'off' : 'on')"
-          title="Live updates are simulated in the browser. There is no server. Click to turn on or off.">
+          title="Live updates are simulated in the browser. The moves they make are saved to the API.">
           <i></i><span>{{ s.liveStatus() === 'open' ? 'Live' : s.liveStatus() === 'off' ? 'Paused' : 'Connecting' }}</span>
         </button>
-        <span class="demo" title="JSONPlaceholder accepts writes but does not store them. Edits are kept in this browser.">Demo</span>
+        <span class="demo" title="A sample workspace, served by the TaskPro API.">Demo</span>
 
         <div class="pop-wrap">
           <button class="btn-icon" (click)="bell.set(!bell()); menu.set(false)"

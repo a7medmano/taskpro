@@ -3,7 +3,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { CdkDrag, CdkDragDrop, CdkDropList, CdkDropListGroup } from '@angular/cdk/drag-drop';
 import { Store, COLS, Status, Task, initials, hue } from './store';
-import { PROJECTS } from './demo';
 import { Icon } from './ui/icon';
 
 @Component({
@@ -128,9 +127,9 @@ import { Icon } from './ui/icon';
     </div>
 
     <p class="legend">
-      <b>Demo data:</b> task titles, people and projects are a sample set written for TaskPro, mapped to JSONPlaceholder's records by id. The API supplies the records and the done flag.
-      <b>Derived:</b> the To Do / In Progress split, priority and tag.
-      <b>Yours:</b> anything you move, add or edit stays in this browser.
+      <b>Saved:</b> every move, reorder, edit, new task and delete goes to the TaskPro API and stays there.
+      <b>Sample data:</b> the boards, people and tasks were seeded into the database for this demo.
+      <b>Live:</b> the teammate that moves a card now and then is simulated in the browser.
     </p>
   }`,
   styles: `
@@ -231,12 +230,14 @@ export class Board {
   s = inject(Store);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  cols = COLS; initials = initials; hue = hue; projects = PROJECTS;
+  cols = COLS; initials = initials; hue = hue;
+  /** Boards come from the API; the filter list follows them. */
+  get projects() { return this.s.boards(); }
   view = signal<Status>('todo');
   limit = signal(15);
   adding = signal(false);
   nt = { title: '', userId: 1, priority: 'Medium' as Task['priority'], status: 'todo' as Status };
-  newProjectName() { return (this.s.proj(this.s.project() || 1) || PROJECTS[0]).name; }
+  newProjectName() { return this.s.proj(this.s.project() || 1)?.name ?? 'the board'; }
 
   constructor() {
     const q = this.route.snapshot.queryParamMap;
