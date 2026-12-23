@@ -1,7 +1,9 @@
+using System.Threading.RateLimiting;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using TaskPro.Api.Data;
+using TaskPro.Api.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +17,24 @@ builder.Services.AddDbContext<AppDbContext>(options =>
         npgsql.MigrationsHistoryTable("__EFMigrationsHistory", AppDbContext.Schema)));
 
 builder.Services.AddProblemDetails();
-builder.Services.AddControllers().AddJsonOptions(options =>
+
+// The board is a public demo with no accounts, so changes are gated by a token the server signs:
+// a caller has to ask for one, and cannot mint it. Reads stay open.
+builder.Services.AddSingleton<SessionTokens>();
+builder.Services.AddScoped<RequireSessionFilter>();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("writes", context => RateLimitPartition.GetFixedWindowLimiter(
+        "board-writes", _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 120,
+            Window = TimeSpan.FromMinutes(1),
+            QueueLimit = 0
+        }));
+});
+
+builder.Services.AddControllers(options => options.Filters.AddService<RequireSessionFilter>()).AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
     options.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.Never;
@@ -47,10 +66,18 @@ if (serveSwagger)
 }
 
 app.UseCors();
+app.UseRateLimiter();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.MapControllers();
+
+// Hands the board the token every change has to carry.
+app.MapPost("/api/session", (SessionTokens tokens) =>
+{
+    var token = tokens.Issue(out var expiresAt);
+    return Results.Ok(new { token, expiresAt });
+}).RequireRateLimiting("writes");
 app.MapGet("/health", async (AppDbContext db, CancellationToken ct) =>
 {
     var reachable = await db.Database.CanConnectAsync(ct);
