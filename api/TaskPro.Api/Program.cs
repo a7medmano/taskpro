@@ -3,6 +3,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using TaskPro.Api.Data;
+using TaskPro.Api.Infrastructure;
 using TaskPro.Api.Security;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -47,6 +48,10 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
     policy.WithOrigins(origins).AllowAnyHeader().AllowAnyMethod()));
 
 var app = builder.Build();
+
+// HEAD behaves like GET, and a control character in the path or query is a 400, not a crash.
+app.UseRequestGuards();
+app.UseRouting();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
