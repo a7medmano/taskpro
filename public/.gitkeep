@@ -1,0 +1,3 @@
+# Keeps the public/ directory in git: angular.json lists it as an asset input and the
+# Dockerfile copies it, but an empty directory is not tracked, so the image build
+# failed with 'failed to calculate checksum ... /public: not found'.
