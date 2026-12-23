@@ -13,6 +13,13 @@ public sealed class RequireSessionFilter(AccountTokens tokens) : IAsyncActionFil
 
     public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
     {
+        // Signing in is how a caller gets the token, so the auth routes are never gated.
+        if (context.HttpContext.Request.Path.StartsWithSegments("/api/auth"))
+        {
+            await next();
+            return;
+        }
+
         var method = context.HttpContext.Request.Method;
         var readOnly = HttpMethods.IsGet(method) || HttpMethods.IsHead(method) || HttpMethods.IsOptions(method);
 
