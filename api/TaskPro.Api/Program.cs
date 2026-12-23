@@ -88,8 +88,13 @@ app.MapPost("/api/session", (HttpRequest req, SessionTokens tokens) =>
     // script is refused outright. This is not authentication: it makes a change cost a deliberate
     // step, a rate-limited mint and a bounded number of writes. Real accounts are the next step.
     var origin = req.Headers.Origin.ToString();
+    var appOrigins = (Environment.GetEnvironmentVariable("APP_ORIGINS")
+                      ?? "https://taskpro-ng.vercel.app,http://localhost:4200")
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
     var fromApp = !string.IsNullOrEmpty(origin)
-        && (origins.Contains(origin, StringComparer.OrdinalIgnoreCase) || origin == $"{req.Scheme}://{req.Host}");
+        && (appOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase)
+            || origins.Contains(origin, StringComparer.OrdinalIgnoreCase)
+            || origin == $"{req.Scheme}://{req.Host}");
     if (!fromApp)
     {
         return Results.Problem(
