@@ -32,12 +32,19 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-app.UseSwagger();
-app.UseSwaggerUI(options =>
+// The OpenAPI document lists every endpoint, schema and parameter, so production does
+// not serve it: set ALLOW_SWAGGER=true (or run in Development) when you need it.
+var serveSwagger = app.Environment.IsDevelopment()
+    || string.Equals(Environment.GetEnvironmentVariable("ALLOW_SWAGGER"), "true", StringComparison.OrdinalIgnoreCase);
+if (serveSwagger)
 {
-    options.SwaggerEndpoint("/swagger/v1/swagger.json", "TaskPro API v1");
-    options.DocumentTitle = "TaskPro API";
-});
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "TaskPro API v1");
+        options.DocumentTitle = "TaskPro API";
+    });
+}
 
 app.UseCors();
 app.UseDefaultFiles();
