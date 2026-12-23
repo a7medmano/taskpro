@@ -89,9 +89,13 @@
         </div>
 
         <div class="relative">
-          <button class="inline-grid h-8 w-8 flex-none cursor-pointer place-items-center rounded-full border-2 border-white bg-[hsl(var(--h,220)_60%_45%)] font-body text-[11px] font-extrabold tracking-[.02em] text-white hover:border-acc-2 hover:shadow-[0_0_0_3px_var(--acc-soft)]" [style.--h]="hue(s.me()?.id || 1)" (click)="menu.set(!menu()); bell.set(false)"
-            [attr.aria-expanded]="menu()" aria-label="Account menu">{{ initials(s.me()?.name || 'A M') }}</button>
-          @if (menu()) {
+          @if (s.me(); as me) {
+            <button class="inline-grid h-8 w-8 flex-none cursor-pointer place-items-center rounded-full border-2 border-white bg-[hsl(var(--h,220)_60%_45%)] font-body text-[11px] font-extrabold tracking-[.02em] text-white hover:border-acc-2 hover:shadow-[0_0_0_3px_var(--acc-soft)]" [style.--h]="hue(me.id)" (click)="menu.set(!menu()); bell.set(false)"
+              [attr.aria-expanded]="menu()" aria-label="Account menu">{{ initials(me.name) }}</button>
+          } @else {
+            <a routerLink="/signin" class="rounded-sm border border-line-2 bg-white px-3 py-[6px] text-xs font-bold text-fg no-underline hover:border-acc">Sign in</a>
+          }
+          @if (menu() && s.me()) {
             <div class="fixed inset-0 z-[35] bg-transparent" (click)="menu.set(false)"></div>
             <div class="absolute top-[calc(100%+10px)] right-0 z-40 w-[min(320px,calc(100vw-28px))] rounded border border-line bg-white p-2 shadow-2" role="dialog" aria-label="Account" animate.enter="pop-in" animate.leave="pop-out">
               @if (s.me(); as me) {
