@@ -11,6 +11,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<TaskItem> Tasks => Set<TaskItem>();
     public DbSet<Label> Labels => Set<Label>();
     public DbSet<TaskLabel> TaskLabels => Set<TaskLabel>();
+    public DbSet<Account> Accounts => Set<Account>();
 
     /// <summary>Everything this app owns lives in its own schema, so it can share a database safely.</summary>
     public const string Schema = "taskpro";
@@ -18,6 +19,14 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     protected override void OnModelCreating(ModelBuilder b)
     {
         b.HasDefaultSchema(Schema);
+        b.Entity<Account>(e =>
+        {
+            e.Property(x => x.Email).IsRequired().HasMaxLength(200);
+            e.Property(x => x.Name).IsRequired().HasMaxLength(80);
+            e.Property(x => x.PasswordHash).IsRequired().HasMaxLength(200);
+            e.HasIndex(x => x.Email).IsUnique();
+        });
+
         b.Entity<Member>(e =>
         {
             e.Property(x => x.Name).IsRequired().HasMaxLength(80);

@@ -20,20 +20,11 @@ builder.Services.AddProblemDetails();
 
 // The board is a public demo with no accounts, so changes are gated by a token the server signs:
 // a caller has to ask for one, and cannot mint it. Reads stay open.
-builder.Services.AddSingleton<SessionTokens>();
+builder.Services.AddSingleton<AccountTokens>();
 builder.Services.AddScoped<RequireSessionFilter>();
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    // Minting a session is the only step an anonymous caller gets for free, so it is the step that
-    // is capped hardest.
-    options.AddPolicy("session-mint", context => RateLimitPartition.GetFixedWindowLimiter(
-        "session-mint", _ => new FixedWindowRateLimiterOptions
-        {
-            PermitLimit = 6,
-            Window = TimeSpan.FromMinutes(1),
-            QueueLimit = 0
-        }));
     options.AddPolicy("writes", context => RateLimitPartition.GetFixedWindowLimiter(
         "board-writes", _ => new FixedWindowRateLimiterOptions
         {
@@ -81,31 +72,7 @@ app.UseStaticFiles();
 
 app.MapControllers();
 
-// Hands the board the token every change has to carry.
-app.MapPost("/api/session", (HttpRequest req, SessionTokens tokens) =>
-{
-    // A caller has to present the board's own origin to get a session, so an empty request from a
-    // script is refused outright. This is not authentication: it makes a change cost a deliberate
-    // step, a rate-limited mint and a bounded number of writes. Real accounts are the next step.
-    var origin = req.Headers.Origin.ToString();
-    var appOrigins = (Environment.GetEnvironmentVariable("APP_ORIGINS")
-                      ?? "https://taskpro-ng.vercel.app,http://localhost:4200")
-        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-    var fromApp = !string.IsNullOrEmpty(origin)
-        && (appOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase)
-            || origins.Contains(origin, StringComparer.OrdinalIgnoreCase)
-            || origin == $"{req.Scheme}://{req.Host}");
-    if (!fromApp)
-    {
-        return Results.Problem(
-            title: "A session is only issued to the board itself",
-            detail: "Send the request from the board (its own Origin). A bare request gets no session.",
-            statusCode: StatusCodes.Status403Forbidden);
-    }
 
-    var token = tokens.Issue(out var expiresAt, out var writes);
-    return Results.Ok(new { token, expiresAt, writes });
-}).RequireRateLimiting("session-mint");
 app.MapGet("/health", async (AppDbContext db, CancellationToken ct) =>
 {
     var reachable = await db.Database.CanConnectAsync(ct);

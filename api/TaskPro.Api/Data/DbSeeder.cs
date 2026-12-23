@@ -9,6 +9,30 @@ namespace TaskPro.Api.Data;
 /// </summary>
 public static class DbSeeder
 {
+    public const string DemoEmail = "demo@taskpro.dev";
+
+    /// <summary>The account the sign-in screen offers, so a visitor is one click from a working session.</summary>
+    private static async Task SeedDemoAccountAsync(AppDbContext db, CancellationToken ct)
+    {
+        var password = Environment.GetEnvironmentVariable("DEMO_PASSWORD") ?? "TaskPro123";
+        var demo = await db.Accounts.FirstOrDefaultAsync(a => a.Email == DemoEmail, ct);
+        if (demo is null)
+        {
+            db.Accounts.Add(new Account
+            {
+                Email = DemoEmail,
+                Name = "Demo User",
+                PasswordHash = Security.PasswordHasher.Hash(password)
+            });
+            await db.SaveChangesAsync(ct);
+        }
+        else if (!Security.PasswordHasher.Verify(password, demo.PasswordHash))
+        {
+            demo.PasswordHash = Security.PasswordHasher.Hash(password);
+            await db.SaveChangesAsync(ct);
+        }
+    }
+
     private record BoardSeed(string Name, string Brief, string[] Titles);
 
     private static readonly (string Name, string Role, int Hue)[] People =
@@ -150,6 +174,8 @@ public static class DbSeeder
 
     public static async Task SeedAsync(AppDbContext db, CancellationToken ct = default)
     {
+        await SeedDemoAccountAsync(db, ct);
+
         if (await db.Boards.AnyAsync(ct)) return;
 
         var members = People.Select(p => new Member { Name = p.Name, Role = p.Role, Hue = p.Hue }).ToList();

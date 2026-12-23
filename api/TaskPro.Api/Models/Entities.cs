@@ -78,3 +78,14 @@ public static class Priorities
         All.FirstOrDefault(p => string.Equals(p, value?.Trim(), StringComparison.OrdinalIgnoreCase)) ?? "";
     public static bool IsValid(string? value) => Normalize(value).Length > 0;
 }
+
+/// <summary>A person who can sign in and change the board. The demo account is seeded, so a visitor
+/// is one click from a working session while an anonymous caller stays read-only.</summary>
+public class Account
+{
+    public int Id { get; set; }
+    public string Email { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string PasswordHash { get; set; } = "";
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+}
