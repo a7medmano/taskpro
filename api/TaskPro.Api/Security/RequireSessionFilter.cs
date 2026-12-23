@@ -19,12 +19,12 @@ public sealed class RequireSessionFilter(SessionTokens tokens) : IAsyncActionFil
         if (!readOnly)
         {
             var token = context.HttpContext.Request.Headers[Header].ToString();
-            if (!tokens.Validate(token))
+            if (!tokens.TrySpendWrite(token))
             {
                 context.Result = new ObjectResult(new ProblemDetails
                 {
                     Title = "A session token is required",
-                    Detail = "Load the board first: it collects a session token from POST /api/session and sends it in the X-TaskPro-Session header.",
+                    Detail = "Load the board first: it collects a session token from POST /api/session and sends it in the X-TaskPro-Session header. Each session allows a limited number of changes.",
                     Status = StatusCodes.Status401Unauthorized
                 })
                 { StatusCode = StatusCodes.Status401Unauthorized };
