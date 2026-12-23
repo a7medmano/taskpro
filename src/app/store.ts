@@ -1,3 +1,4 @@
+import { Auth } from './auth';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { EMPTY, Subject, catchError, debounceTime, distinctUntilChanged, forkJoin, retry, startWith, switchMap, tap, timer } from 'rxjs';
@@ -39,6 +40,7 @@ const mapTask = (t: ApiTask): Task => ({
 
 @Injectable({ providedIn: 'root' })
 export class Store {
+  private auth = inject(Auth);
   private api = inject(Api);
   private live = inject(Live);
 
@@ -56,7 +58,13 @@ export class Store {
   assignee = signal(0);
   project = signal(0);
   priority = signal('');
-  me = computed(() => this.users()[0]);
+  // The sidebar identity is whoever is signed in. Before that there is no persona to show:
+  // the first API member is a workspace teammate, not "you".
+  me = computed(() => {
+    const u = this.auth.user();
+    if (!u) return undefined;
+    return { id: u.id, name: u.name, role: u.email, hue: 262 } as Member;
+  });
   toast = signal('');
   /** Task id that just changed from a live event, for a short highlight. */
   flash = signal(0);
