@@ -49,6 +49,9 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy =>
 
 var app = builder.Build();
 
+// First: every request gets an id, and every answer says what it was.
+app.UseRequestId();
+
 // Response headers every browser should see on every answer. These APIs return JSON, so the content
 // policy can be strict; Swagger UI is exempt because it needs its own scripts.
 app.Use(async (ctx, next) =>

@@ -1,0 +1,55 @@
+name: NuGet audit
+
+# Reports known vulnerabilities in the API's package graph, transitive ones included, and fails the
+# job three ways: the command itself failing, output that says neither zero nor some (silence is not
+# zero), and a count above zero.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Vulnerable packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+      - name: Restore
+        run: for f in $(find . -name '*.csproj' -not -path '*/obj/*' | sort); do dotnet restore "$f"; done
+      - name: List vulnerable packages
+        run: |
+          set +e
+          TOTAL=0
+          for f in $(find . -name '*.csproj' -not -path '*/obj/*' | sort); do
+            echo "::group::$f"
+            dotnet list "$f" package --vulnerable --include-transitive > audit.txt 2>&1
+            RC=$?
+            cat audit.txt
+            echo "::endgroup::"
+            if [ "$RC" -ne 0 ]; then
+              echo "::error::$f: the audit command itself failed (exit $RC)"
+              exit 1
+            fi
+            if ! grep -q "has no vulnerable packages\|has the following vulnerable packages" audit.txt; then
+              echo "::error::$f: the output says neither that there are none nor that there are some - silence is not zero"
+              exit 1
+            fi
+            COUNT=$(grep -c "^[[:space:]]*> " audit.txt)
+            echo "Vulnerable packages in $f: $COUNT"
+            echo "- $f: $COUNT" >> "$GITHUB_STEP_SUMMARY"
+            TOTAL=$((TOTAL + COUNT))
+          done
+          echo "### Vulnerable packages: $TOTAL" >> "$GITHUB_STEP_SUMMARY"
+          echo "Vulnerable packages: $TOTAL"
+          if [ "$TOTAL" -gt 0 ]; then
+            echo "::error::$TOTAL package(s) carry a known advisory"
+            exit 1
+          fi

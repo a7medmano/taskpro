@@ -31,14 +31,33 @@ export interface UpdateTaskBody {
   priority?: string; labelIds?: number[]; columnId?: number;
 }
 
-/** Turns whatever went wrong into one line a person can read. */
+/**
+ * The reference a person can quote when they say "it broke": the API's request id, read from the
+ * X-Request-Id header, or from the problem document's traceId when a proxy has dropped the header.
+ * Both are the same value the API logged, so one quote finds one log line.
+ */
+export function referenceOf(err: unknown): string | null {
+  if (!(err instanceof HttpErrorResponse)) return null;
+  const header = err.headers?.get('X-Request-Id');
+  if (header) return header;
+  const body = err.error as { traceId?: string } | null;
+  return body?.traceId || null;
+}
+
+/** Turns whatever went wrong into one line a person can read, ending with the reference. */
 export function describeError(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
     if (err.status === 0) return 'The API is not reachable. Check that it is running, then try again.';
     const body = err.error as { detail?: string; title?: string } | null;
     const detail = body?.detail || body?.title;
-    if (detail) return `${detail} (${err.status})`;
-    return `The API answered ${err.status} ${err.statusText || ''}`.trim() + '.';
+    const reference = referenceOf(err);
+    // One line in the console with the same id, so the tab's console and the API's log meet on it.
+    if (typeof console !== 'undefined') {
+      console.warn(`[api] ${err.status} ${err.url ?? ''} reference=${reference ?? 'none'}`);
+    }
+    const suffix = reference ? ` \u00b7 ref ${reference}` : '';
+    if (detail) return `${detail} (${err.status})${suffix}`;
+    return `The API answered ${err.status} ${err.statusText || ''}`.trim() + '.' + suffix;
   }
   if (err instanceof TimeoutError) return 'The API took too long to answer.';
   return 'Something went wrong while talking to the API.';

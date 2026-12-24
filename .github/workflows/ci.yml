@@ -1,0 +1,41 @@
+name: CI
+
+# Taskpro is a page and an API in one repo, and the failure this guards is the one nobody sees:
+# an error the board shows without the reference that would let anyone find the matching log line.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    name: Web tests and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Unit tests
+        run: npx ng test --watch=false
+      - name: Build
+        run: npx ng build
+
+  api:
+    name: API build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+      - name: Build
+        run: dotnet build api/TaskPro.Api/TaskPro.Api.csproj -c Release -warnaserror
