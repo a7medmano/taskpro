@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, TimeoutError, catchError, throwError, timeout } from 'rxjs';
+import { Observable, TimeoutError, timeout } from 'rxjs';
+import { WARM_WAIT_MS } from './wake';
 
 /**
  * Where the API lives. The built app is served by the API itself, so the default
@@ -48,11 +49,17 @@ export function describeError(err: unknown): string {
 export class Api {
   private http = inject(HttpClient);
 
+  /** Milliseconds one request may take before it counts as too slow. */
+  private waitMs = WARM_WAIT_MS;
+
+  /**
+   * Sets the per-request budget. The store widens it for the first load, because a sleeping
+   * free instance takes about fifty seconds to answer, and puts it back once the data arrives.
+   */
+  setWait(ms: number): void { this.waitMs = ms; }
+
   private run<T>(req: Observable<T>): Observable<T> {
-    return req.pipe(
-      timeout(15000),
-      catchError((err: unknown) => throwError(() => err))
-    );
+    return req.pipe(timeout(this.waitMs));
   }
 
   members(): Observable<ApiMember[]> { return this.run(this.http.get<ApiMember[]>(`${API_BASE}/members`)); }

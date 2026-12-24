@@ -131,8 +131,8 @@ import { priorityPill, ui } from './ui/classes';
 
     <p [class]="ui.legend">
       <b class="font-bold text-fg-2">Saved:</b> every move, reorder, edit, new task and delete is written to the workspace database and stays there.
-      <b class="font-bold text-fg-2">Sample data:</b> the boards, people and tasks were seeded into that database for this demo.
-      <b class="font-bold text-fg-2">Live:</b> the teammate that moves a card now and then is simulated in the browser.
+      <b class="font-bold text-fg-2">Seeded:</b> the boards, people and tasks were seeded into that database and are served by the live .NET API.
+      <b class="font-bold text-fg-2">Simulated:</b> the teammate that moves a card now and then, and the comments on a task, are written for this demo.
     </p>
   }`
 })

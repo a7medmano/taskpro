@@ -1,10 +1,11 @@
 import { Auth } from './auth';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { EMPTY, Subject, catchError, debounceTime, distinctUntilChanged, forkJoin, retry, startWith, switchMap, tap, timer } from 'rxjs';
+import { EMPTY, Subject, catchError, debounceTime, distinctUntilChanged, forkJoin, startWith, switchMap, tap } from 'rxjs';
 import { Api, ApiBoard, ApiColumn, ApiMember, ApiTask, describeError } from './api';
 import { Live, LiveMessage } from './live';
 import { placeInColumn } from './order';
+import { COLD_WAIT_MS, WARM_WAIT_MS, WAKE_HINT_MS, firstLoad } from './wake';
 
 export type Status = 'todo' | 'progress' | 'done';
 export type Priority = 'High' | 'Medium' | 'Low';
@@ -46,6 +47,8 @@ export class Store {
 
   loading = signal(true);
   error = signal('');
+  /** True when a load has run long enough that the API is probably waking up, not broken. */
+  waking = signal(false);
   tasks = signal<Task[]>([]);
   users = signal<Member[]>([]);
   boards = signal<Board[]>([]);
@@ -72,27 +75,42 @@ export class Store {
 
   private loaded = false;
   private refresh$ = new Subject<void>();
+  private wakeHint?: ReturnType<typeof setTimeout>;
 
   constructor() {
     // Load members, boards, columns, labels and tasks together. A new refresh cancels the old one.
     this.refresh$.pipe(
       startWith(undefined),
-      tap(() => { this.loading.set(true); this.error.set(''); }),
-      switchMap(() => forkJoin({
+      tap(() => { this.loading.set(true); this.error.set(''); this.beginColdStart(); }),
+      switchMap(() => firstLoad(forkJoin({
         members: this.api.members(),
         boards: this.api.boards(),
         columns: this.api.columns(),
         labels: this.api.labels(),
         tasks: this.api.tasks()
-      }).pipe(
-        retry({ count: 2, delay: (_e, n) => timer(400 * 2 ** n) }),
-        catchError(err => { this.error.set(describeError(err)); this.loading.set(false); return EMPTY; })
+      })).pipe(
+        catchError(err => { this.settle(); this.error.set(describeError(err)); this.loading.set(false); return EMPTY; })
       ))
     ).subscribe(data => this.hydrate(data));
 
     // Live events: simulated teammates and your other tabs.
     this.live.pick = () => this.pickLive();
     this.live.events$.subscribe(e => this.onLive(e));
+  }
+
+  /** Gives the load the cold-start budget and starts the message for a visitor who has to wait. */
+  private beginColdStart() {
+    this.api.setWait(COLD_WAIT_MS);
+    this.waking.set(false);
+    clearTimeout(this.wakeHint);
+    this.wakeHint = setTimeout(() => this.waking.set(true), WAKE_HINT_MS);
+  }
+
+  /** Puts the request budget back to the warm one and stops the waking message. */
+  private settle() {
+    clearTimeout(this.wakeHint);
+    this.waking.set(false);
+    this.api.setWait(WARM_WAIT_MS);
   }
 
   load() {
@@ -103,6 +121,7 @@ export class Store {
   fetch() { this.refresh$.next(); }
 
   private hydrate(d: { members: ApiMember[]; boards: ApiBoard[]; columns: ApiColumn[]; labels: { id: number; name: string }[]; tasks: ApiTask[] }) {
+    this.settle();
     d.members.forEach(m => HUES.set(m.id, m.hue));
     this.users.set(d.members);
     this.boards.set(d.boards);

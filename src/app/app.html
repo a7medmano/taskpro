@@ -33,7 +33,7 @@
 
     <div class="mt-auto flex items-start gap-2 rounded-sm border border-dashed border-[rgba(185,194,255,.4)] bg-[rgba(255,255,255,.07)] p-3 text-xs leading-[1.45] text-mut">
       <app-icon class="mt-px text-acc-2" name="info" [size]="14" />
-      <p>Sample workspace. Every change you make is saved to the workspace database.</p>
+      <p>Boards, tasks and people are seeded sample content, read live from the .NET API and its Postgres database. Comments and the moving teammate are simulated.</p>
     </div>
 
     @if (s.me(); as me) {
@@ -68,7 +68,7 @@
           title="Live updates are simulated in the browser. The moves they make are saved to the workspace.">
           <i [class]="'h-[7px] w-[7px] rounded-full ' + (s.liveStatus() === 'open' ? 'bg-done live-pulse' : 'bg-acc-3-line')"></i><span>{{ s.liveStatus() === 'open' ? 'Live' : s.liveStatus() === 'off' ? 'Paused' : 'Connecting' }}</span>
         </button>
-        <span class="cursor-help rounded-full border border-dashed border-acc-line bg-acc-soft px-[9px] py-1 text-[10px] font-extrabold uppercase tracking-[.12em] text-acc-2" title="A sample workspace.">Demo</span>
+        <span class="cursor-help rounded-full border border-dashed border-acc-line bg-acc-soft px-[9px] py-1 text-[10px] font-extrabold uppercase tracking-[.12em] text-acc-2" title="Seeded sample content: the boards, tasks and people are stored in Postgres and served by the live .NET API.">Seeded</span>
 
         <div class="relative">
           <button [class]="btnIcon(bell())" (click)="bell.set(!bell()); menu.set(false)"
@@ -106,12 +106,18 @@
               }
               <a class="flex items-center gap-[10px] rounded-xs p-[10px] text-sm font-semibold text-fg-2 no-underline transition-[background-color,color] duration-[180ms] hover:bg-panel hover:text-acc-2" routerLink="/settings" (click)="menu.set(false)"><app-icon name="settings" [size]="16" /> Settings</a>
               <a class="flex items-center gap-[10px] rounded-xs p-[10px] text-sm font-semibold text-fg-2 no-underline transition-[background-color,color] duration-[180ms] hover:bg-panel hover:text-acc-2" routerLink="/tasks" (click)="menu.set(false)"><app-icon name="board" [size]="16" /> My tasks</a>
-              <p class="m-2 border-t border-line-2 pt-2 text-xs leading-[1.4] text-mut-2">Signed in to a demo workspace. No real account exists.</p>
+              <p class="m-2 border-t border-line-2 pt-2 text-xs leading-[1.4] text-mut-2">Signed in to a seeded sample workspace. The account is not real; the boards and tasks come from the live API.</p>
             </div>
           }
         </div>
       </div>
     </header>
+
+    @if (s.waking()) {
+      <p class="m-0 flex items-center gap-[8px] border-b border-line-2 bg-acc-soft px-[14px] py-2 text-xs font-semibold text-acc-2 sm:px-5 lg:px-7" role="status">
+        <app-icon name="info" [size]="14" /> Waking the API. It sleeps after a quiet spell, so the first request can take up to a minute. The page fills in on its own.
+      </p>
+    }
 
     <main id="main" class="min-w-0 flex-1 px-[14px] pt-[18px] pb-[104px] sm:px-5 sm:pt-6 sm:pb-[108px] lg:px-7 lg:pt-[26px] lg:pb-14">
       <div class="mx-auto w-full max-w-[1360px]"><router-outlet /></div>

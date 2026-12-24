@@ -10,7 +10,7 @@ import { ui } from '../ui/classes';
   <div [class]="ui.pageHead">
     <p [class]="ui.eyebrow">Account</p>
     <h1 [class]="ui.pageTitle">Settings</h1>
-    <p [class]="ui.pageSub">A sample workspace, so there is no sign-in. Every change you make on a task is saved to the workspace database.</p>
+    <p [class]="ui.pageSub">A seeded sample workspace, so there is no sign-in. Boards, tasks and people come from the live .NET API; every change you make on a task is saved to its Postgres database.</p>
   </div>
 
   <div class="grid grid-cols-1 items-start gap-[14px] sm:grid-cols-2 lg:grid-cols-3 [&>section:last-child]:col-span-full lg:[&>section:last-child]:col-auto">
@@ -53,7 +53,7 @@ import { ui } from '../ui/classes';
       <dl class="m-0 flex flex-col gap-[10px]">
         <div class="flex flex-col gap-[2px]"><dt class="text-micro font-bold uppercase tracking-[.1em] text-acc-2">From the workspace</dt><dd class="m-0 text-sm leading-[1.55] text-mut">{{ s.apiTotal() }} tasks, {{ s.boards().length }} boards with their columns, {{ s.users().length }} people and the labels.</dd></div>
         <div class="flex flex-col gap-[2px]"><dt class="text-micro font-bold uppercase tracking-[.1em] text-acc-2">Stored</dt><dd class="m-0 text-sm leading-[1.55] text-mut">Moves, card order, edits, new tasks and deletes, in the workspace's Postgres database.</dd></div>
-        <div class="flex flex-col gap-[2px]"><dt class="text-micro font-bold uppercase tracking-[.1em] text-acc-2">Seeded</dt><dd class="m-0 text-sm leading-[1.55] text-mut">The boards, people and tasks were seeded into that database for this demo. The comments on a task are written sample content.</dd></div>
+        <div class="flex flex-col gap-[2px]"><dt class="text-micro font-bold uppercase tracking-[.1em] text-acc-2">Seeded</dt><dd class="m-0 text-sm leading-[1.55] text-mut">The boards, people and tasks were seeded into that database and are served by the live .NET API. The comments on a task, and the teammate that moves cards, are written for this demo.</dd></div>
         <div class="flex flex-col gap-[2px]"><dt class="text-micro font-bold uppercase tracking-[.1em] text-acc-2">Derived</dt><dd class="m-0 text-sm leading-[1.55] text-mut">Calendar dates, which the workspace does not store yet.</dd></div>
         <div class="flex flex-col gap-[2px]"><dt class="text-micro font-bold uppercase tracking-[.1em] text-acc-2">Simulated</dt><dd class="m-0 text-sm leading-[1.55] text-mut">Live updates. A timer in the browser plays the part of a teammate moving cards; the moves it makes are saved like yours. Moves you make show up in your other open tabs for real.</dd></div>
       </dl>

@@ -89,14 +89,32 @@ Tailwind utilities in the templates, one Sass token layer underneath.
 
 ## How the app talks to the API
 
-`src/app/api.ts` is the only place that knows about HTTP: one method per endpoint, a 15 second timeout, and `describeError()` which turns a failed response into a line a person can read (the API's `detail` when it sends one).
+`src/app/api.ts` is the only place that knows about HTTP: one method per endpoint, a per-request budget, and `describeError()` which turns a failed response into a line a person can read (the API's `detail` when it sends one).
 
 `src/app/store.ts` holds the state as signals and keeps the API the source of truth:
 
-- **Load:** `forkJoin` fetches members, boards, columns, labels and tasks together, retries twice with backoff, and cancels the previous load if you refresh again
+- **Load:** `forkJoin` fetches members, boards, columns, labels and tasks together, and cancels the previous load if you refresh again. The first load gets the cold-start budget described below, and a retry
 - **Writes:** a move, reorder, edit, create or delete updates the board immediately, sends the request, then re-reads the tasks so the order matches what the server stored. If the request fails, the previous list comes back and the reason shows in the toast
 - **Filters and search** stay local and instant (`computed` signals), with the search box debounced
 - **Drag and drop** sends the column and the position inside that column; the API renumbers the rest
+
+## Waiting for a sleeping API
+
+The API runs on a free instance that sleeps after about fifteen minutes of quiet. Its first request after that takes roughly fifty seconds to answer. The app used to give every request fifteen seconds, so a visitor who arrived after a quiet spell - the one who clicked a link, which is the only visitor that matters - saw "The API took too long to answer" while the service was waking up and working.
+
+`src/app/wake.ts` holds the numbers and the reason for each:
+
+| Number | Value | Why |
+| --- | --- | --- |
+| `WARM_WAIT_MS` | 15 s | One request against a warm API answers in well under a second; fifteen seconds of silence means something is wrong |
+| `COLD_START_MS` | 50 s | What the free instance takes to answer its first request, measured on the deployment |
+| `COLD_WAIT_MS` | 60 s | The budget one attempt gets while the API may be asleep |
+| `COLD_ATTEMPTS` | 2 | One full wake, plus one attempt for a bad connection |
+| `WAKE_HINT_MS` | 4 s | After this the page says the API is waking, so the wait is explained instead of looking like a hang |
+
+The first load runs under that budget; every later request goes back to fifteen seconds, so a real outage still shows up quickly. `wake.spec.ts` holds the invariant that matters: the total budget has to clear the cold start, and the same slow answer is an error under the short budget and data under the long one.
+
+Only the first load is retried. Writes never are: a retried `POST /tasks` is a second task, not a second chance.
 
 ## Tests
 
