@@ -224,6 +224,10 @@ export class Store {
     this.flash.set(e.taskId); setTimeout(() => this.flash() === e.taskId && this.flash.set(0), 1800);
     const label = COLS.find(c => c.id === e.status)!.label;
     this.say(`${e.by} moved "${t.title}" to ${label}${e.simulated ? ' (simulated teammate)' : ' (from another tab)'}.`, true);
+    // A move made by the simulated teammate is a picture, not an edit. Without a session the write
+    // would come back 401, and the interceptor answers a 401 on a write by sending the visitor to the
+    // sign-in screen - which threw readers off the board about half a minute after they arrived.
+    if (!this.auth.signedIn()) return;
     // Keep the database in step with what the board shows.
     this.api.moveTask(e.taskId, column.id, this.tasks().filter(x => x.columnId === column.id).length).subscribe({
       next: () => this.reload(),

@@ -190,7 +190,7 @@ render.yaml           Render blueprint (web service + Postgres)
 | Seeded: the eight boards, six people, 86 tasks and their labels | `api/TaskPro.Api/Data/DbSeeder.cs`, inserted on first start |
 | Sample: the comments on a task detail page | Written for the demo in `src/app/demo.ts`, and labelled as sample in the UI |
 | Derived: calendar dates | Computed in the browser from the task id, because the API stores no due dates yet |
-| Simulated: live updates | A timer in the browser plays a teammate moving cards. The moves it makes are saved like yours. Your own moves reach other open tabs through `BroadcastChannel`, which is real |
+| Simulated: live updates | A timer in the browser plays a teammate moving cards. Signed in, those moves are saved like yours; reading without an account they stay on the screen and are not saved, because an anonymous write comes back 401 and the app answers that by sending you to sign in |
 
 ## Limits
 
